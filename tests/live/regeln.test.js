@@ -38,8 +38,12 @@ test('ungültige Daten werden abgelehnt', async () => {
   for (const falsch of [
     { werte: { ...werte, brot: 11 } }, { werte: { ...werte, brot: 0 } }, { werte: { ...werte, brot: 5.5 } },
     { werte: { ...werte, extra: 5 } }, { werte: ohneBrot }, { preis: -1 }, { preis: 101 }, { preis: '7' },
-    { kommentar: 'x'.repeat(501) }, { datum: 'gestern' }, { zusatz: 1 },
+    { kommentar: 'x'.repeat(501) }, { datum: 'gestern' }, { zusatz: 1 }, { gericht: 'x'.repeat(41) }, { gericht: 5 },
   ]) await assertFails(schreibe(gruppe, 'bewertungen', { ...gut, ...falsch }));
   await assertFails(schreibe(gruppe, 'laeden', { ...laden, name: 'x'.repeat(61) }));
   await assertFails(schreibe(gruppe, 'laeden', { ...laden, name: '' }));
+  await assertFails(schreibe(gruppe, 'laeden', { ...laden, lat: 91, lon: 0 }));
+  await assertSucceeds(schreibe(gruppe, 'laeden', { ...laden, lat: 52.5, lon: 13.4 }));
+  await assertSucceeds(schreibe(gruppe, 'laeden', { ...laden, lat: null, lon: null }));
+  await assertSucceeds(schreibe(gruppe, 'bewertungen', { ...gut, gericht: 'Dürüm' }));
 });

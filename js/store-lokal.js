@@ -25,6 +25,7 @@ export function storeLokal(speicher, fenster) {
     angemeldet: async () => true,
     anmelden: async () => {},
     onFehler() {},
+    onAbgemeldet() {},
     abonnieren(cb) { hoerer.add(cb); cb(lesen()); return () => hoerer.delete(cb); },
     personSpeichern: p => aendern('personen', p.id, p),
     ladenSpeichern: l => aendern('laeden', l.id, l),

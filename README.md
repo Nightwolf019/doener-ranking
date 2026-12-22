@@ -4,6 +4,8 @@ Wir bewerten jeden Dönerladen, den wir besuchen, und die Rangliste entscheidet.
 
 - **Kategorien (1–10):** Brot, Fleisch (zählt doppelt), Soße, Salat, Preis-Leistung, Service, Dönermann-Aura, Nachbeben, Wiederkommen-Drang
 - **Note:** (2 × Fleisch + alle anderen) ÷ 10. Ein Laden bekommt den Schnitt aller Bewertungen.
+- **Was gab’s:** Döner, Dürüm, Lahmacun … oder ein eigener Eintrag
+- **Ladensuche:** Beim Tippen kommen Vorschläge mit Adresse aus OpenStreetMap (Dienst: photon.komoot.io, kostenlos und ohne Konto). Dorthin gehen der getippte Name und, falls erlaubt, der grobe Standort.
 - **Preis:** eigenes Feld je Besuch, die Rangliste zeigt den Durchschnitt.
 
 Ohne Firebase läuft die Seite als **Vorschau** mit Beispieldaten, die nur auf dem jeweiligen Gerät liegen.

@@ -27,7 +27,7 @@ export function zeigePerson(ziel, k) {
     <p class="fehler" role="alert"></p><button class="knopf">Los geht’s</button></form>`;
   const kasten = ziel.querySelector('.vorhandene'), form = ziel.querySelector('form');
   function update() {
-    const liste = k.daten.personen.toSorted((a, b) => a.name.localeCompare(b.name, 'de'));
+    const liste = [...k.daten.personen].sort((a, b) => a.name.localeCompare(b.name, 'de'));
     kasten.hidden = !liste.length;
     kasten.innerHTML = '<h2>Schon dabei? Tipp dich an.</h2><div class="personen">' + liste.map(p => `<button type="button" class="person" data-id="${esc(p.id)}" aria-pressed="${p.id === ich?.id}"><span class="avatar">${esc(p.avatar)}</span>${esc(p.name)}</button>`).join('') + '</div>';
   }

@@ -12,6 +12,7 @@ const ROUTEN = { '': zeigeRangliste, bewerten: zeigeBewerten, laden: zeigeLaden,
 let store, daten = null, ansicht = null, hinweisUhr;
 
 function hinweis(text) {
+  (document.querySelector('dialog[open]') ?? document.body).append(hinweisFeld); // über einem offenen Dialog sichtbar
   hinweisFeld.textContent = text; hinweisFeld.hidden = false;
   clearTimeout(hinweisUhr); hinweisUhr = setTimeout(() => { hinweisFeld.hidden = true; }, 6000);
 }
@@ -36,7 +37,7 @@ function zeige() {
   if (!daten) return;
   const [name = '', ...teile] = location.hash.replace(/^#\/?/, '').split('/');
   const angemeldet = !!kontext.ich;
-  const route = angemeldet ? (name in ROUTEN ? name : '') : 'ich';
+  const route = angemeldet ? (Object.hasOwn(ROUTEN, name) ? name : '') : 'ich';
   ansicht?.ende?.();
   app.replaceChildren(); app.dataset.ansicht = route || 'rangliste';
   menue.hidden = !angemeldet;
@@ -47,9 +48,24 @@ function zeige() {
   scrollTo(0, 0);
 }
 
+function startFehler(text) {
+  app.innerHTML = '<section class="karte leer"><h1>Das hat nicht geklappt</h1><p role="alert"></p><button class="knopf">Noch einmal versuchen</button></section>';
+  app.querySelector('p').textContent = text;
+  app.querySelector('button').addEventListener('click', () => location.reload());
+}
+/** Passwort geändert oder Sitzung abgelaufen: Anmeldung über die Ansicht legen, damit Eingaben darunter bleiben. */
+function neuAnmelden() {
+  if (document.querySelector('.neu-anmelden')) return;
+  const dialog = document.createElement('dialog'); dialog.className = 'neu-anmelden';
+  dialog.addEventListener('cancel', e => e.preventDefault());
+  document.body.append(dialog); dialog.showModal();
+  zeigeAnmeldung(dialog, store, () => { document.body.append(hinweisFeld); dialog.remove(); });
+}
+
 async function start() {
   store = await createStore();
-  store.onFehler(e => hinweis(e.message));
+  store.onFehler(e => { if (daten) hinweis(e.message); else startFehler(e.message); });
+  store.onAbgemeldet(neuAnmelden);
   leisteZeigen();
   if (!(await store.angemeldet())) await new Promise(fertig => zeigeAnmeldung(app, store, fertig));
   store.abonnieren(neu => {
@@ -61,5 +77,13 @@ async function start() {
 
 addEventListener('hashchange', zeige);
 addEventListener('online', leisteZeigen); addEventListener('offline', leisteZeigen);
-if (navigator.serviceWorker) navigator.serviceWorker.register('sw.js').catch(() => {});
-start().catch(e => { app.innerHTML = '<p class="laden-warten"></p>'; app.firstChild.textContent = 'Start fehlgeschlagen: ' + e.message; });
+if (navigator.serviceWorker) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+  let benutzt = false;
+  for (const art of ['pointerdown', 'keydown']) addEventListener(art, () => { benutzt = true; }, { once: true, capture: true });
+  navigator.serviceWorker.addEventListener('message', e => {
+    if (e.data !== 'neue-fassung') return;
+    if (benutzt) hinweis('Es gibt eine neue Fassung. Du siehst sie beim nächsten Öffnen.'); else location.reload();
+  });
+}
+start().catch(e => startFehler(e.message));

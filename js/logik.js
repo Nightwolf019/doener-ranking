@@ -11,6 +11,7 @@ export const KATEGORIEN = [
   { id: 'nachbeben', name: 'Nachbeben', gewicht: 1, stufen: ['Notfall', 'Rumort', 'Ruhig', 'Zufrieden', 'Pures Glück'] },
   { id: 'wieder', name: 'Wiederkommen-Drang', gewicht: 1, stufen: ['Nie wieder', 'Nur im Notfall', 'Gern mal', 'Bald', 'Schon in der Schlange'] },
 ];
+export const GERICHTE = ['Döner', 'Dürüm', 'Dönerbox', 'Dönerteller', 'Lahmacun', 'Falafel', 'Pide'];
 const GEWICHT = KATEGORIEN.reduce((s, k) => s + k.gewicht, 0);
 
 export const stufe = (kategorie, wert) => kategorie.stufen[Math.ceil(wert / 2) - 1];

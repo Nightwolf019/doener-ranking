@@ -15,7 +15,7 @@ const gespeichert = (s, name) => s.evaluate(n => {
 
 test('neuer Laden mit Preis, Stempel zeigt Note, Konfetti ab 9,0', async () => {
   const s = await t.seite({ reducedMotion: 'no-preference' }); await alsPerson(s, t.url);
-  await neu(s, 'Testgrill'); await s.getByLabel('Was hat er gekostet?').fill('7,50');
+  await neu(s, 'Testgrill'); await s.getByLabel('Was hat’s gekostet?').fill('7,50');
   await setze(s, alle(9)); await speichern(s).click();
   await s.locator('.stempel', { hasText: '9,0' }).waitFor();
   await s.locator('.konfetti').first().waitFor({ state: 'attached' });
@@ -35,12 +35,12 @@ test('8,9 ohne Konfetti; doppeltes Tippen speichert einmal', async () => {
 test('unsinniger Preis und fehlender Laden werden gemeldet, nichts gespeichert', async () => {
   const s = await t.seite(); await alsPerson(s, t.url); await s.goto(t.url + '#/bewerten');
   await speichern(s).click(); await s.getByText('Wähle zuerst einen Laden.').waitFor();
-  await neu(s, 'Unsinn'); await s.getByLabel('Was hat er gekostet?').fill('zu viel'); await speichern(s).click();
+  await neu(s, 'Unsinn'); await s.getByLabel('Was hat’s gekostet?').fill('zu viel'); await speichern(s).click();
   await s.getByText('Bitte einen Betrag wie 7,50 eingeben.').waitFor();
   assert.equal((await gespeichert(s, 'Unsinn')).laeden, 0);
 });
 test('gleicher Laden wird nicht doppelt angelegt', async () => {
-  const s = await t.seite(); await alsPerson(s, t.url); await neu(s, ' goldener spieß '); await s.getByLabel('Stadtteil oder Straße').fill('altstadt');
+  const s = await t.seite(); await alsPerson(s, t.url); await neu(s, ' goldener spieß '); await s.getByLabel('Adresse').fill('altstadt');
   await speichern(s).click(); await s.locator('.stempel').waitFor();
   assert.equal(await s.evaluate(() => JSON.parse(localStorage.getItem('doener-vorschau-v1')).laeden.length), 5);
 });

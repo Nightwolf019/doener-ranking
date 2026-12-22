@@ -5,6 +5,7 @@ service cloud.firestore {
       return request.auth != null && request.auth.token.email == 'gruppe@doener-ranking.example';
     }
     function text(t, von, bis) { return t is string && t.size() >= von && t.size() <= bis; }
+    function grad(n, max) { return n == null || (n is number && n >= -max && n <= max); }
     function punkte(n) { return n is int && n >= 1 && n <= 10; }
 
     match /personen/{id} {
@@ -17,9 +18,10 @@ service cloud.firestore {
     match /laeden/{id} {
       allow read, delete: if gruppe();
       allow create, update: if gruppe()
-        && request.resource.data.keys().hasOnly(['name', 'ort', 'von', 'erstellt'])
+        && request.resource.data.keys().hasOnly(['name', 'ort', 'lat', 'lon', 'von', 'erstellt'])
         && text(request.resource.data.name, 1, 60)
-        && text(request.resource.data.ort, 0, 60)
+        && text(request.resource.data.ort, 0, 120)
+        && grad(request.resource.data.get('lat', null), 90) && grad(request.resource.data.get('lon', null), 180)
         && request.resource.data.von is string
         && request.resource.data.erstellt is number;
     }
@@ -31,10 +33,11 @@ service cloud.firestore {
       }
       allow read, delete: if gruppe();
       allow create, update: if gruppe()
-        && request.resource.data.keys().hasOnly(['ladenId', 'personId', 'werte', 'preis', 'datum', 'kommentar', 'erstellt'])
+        && request.resource.data.keys().hasOnly(['ladenId', 'personId', 'werte', 'gericht', 'preis', 'datum', 'kommentar', 'erstellt'])
         && request.resource.data.ladenId is string
         && request.resource.data.personId is string
         && werteOk(request.resource.data.werte)
+        && text(request.resource.data.get('gericht', ''), 0, 40)
         && (request.resource.data.preis == null
             || (request.resource.data.preis is number && request.resource.data.preis > 0 && request.resource.data.preis <= 100))
         && request.resource.data.datum.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')

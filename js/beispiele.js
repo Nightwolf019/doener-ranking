@@ -20,6 +20,6 @@ export const beispiele = () => ({
   personen: PERSONEN.map(([id, name, avatar]) => ({ id, name, avatar })),
   laeden: LAEDEN.map(([id, name, ort], i) => ({ id, name, ort, von: 'p-demo-mia', erstellt: i })),
   bewertungen: BEWERTUNGEN.map(([ladenId, p, w, preis, datum, kommentar], i) => ({
-    id: 'demo-b' + i, ladenId, personId: PERSONEN[p][0], werte: Object.fromEntries(KATEGORIEN.map((k, j) => [k.id, w[j]])), preis, datum, kommentar, erstellt: i,
+    id: 'demo-b' + i, ladenId, personId: PERSONEN[p][0], gericht: ['Döner', 'Dürüm', 'Döner', 'Dönerbox', 'Döner', 'Dürüm', 'Dönerteller'][i], werte: Object.fromEntries(KATEGORIEN.map((k, j) => [k.id, w[j]])), preis, datum, kommentar, erstellt: i,
   })),
 });

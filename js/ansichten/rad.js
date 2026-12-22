@@ -18,8 +18,8 @@ function radSvg(laeden) {
 export function zeigeRad(ziel, k) {
   let laeden, stand = '', dreht = false, winkel = 0;
   function malen() {
-    if (dreht) return;
-    const neu = k.daten.laeden.toSorted((a, b) => a.name.localeCompare(b.name, 'de')), schluessel = JSON.stringify(neu.map(l => [l.id, l.name]));
+    if (dreht || ziel.querySelector('.rad-ergebnis:not([hidden])')) return; // Ergebnis stehen lassen, neue Läden kommen beim nächsten Dreh
+    const neu = [...k.daten.laeden].sort((a, b) => a.name.localeCompare(b.name, 'de')), schluessel = JSON.stringify(neu.map(l => [l.id, l.name]));
     if (schluessel === stand) return;
     laeden = neu; stand = schluessel; winkel = 0;
     ziel.innerHTML = '<header class="kopf"><h1>Dönerrad</h1></header>' + (laeden.length
@@ -29,6 +29,8 @@ export function zeigeRad(ziel, k) {
   }
   async function drehen() {
     if (dreht) return;
+    const vorher = ziel.querySelector('.rad-ergebnis'); vorher.hidden = true; malen();
+    if (!laeden.length) return;
     dreht = true;
     const knopf = ziel.querySelector('#drehen'), ergebnis = ziel.querySelector('.rad-ergebnis'), scheibe = ziel.querySelector('.rad-dreh');
     knopf.disabled = true; ergebnis.hidden = true;
@@ -41,7 +43,6 @@ export function zeigeRad(ziel, k) {
     const l = laeden[ziel_.index];
     ergebnis.innerHTML = `Heute geht’s zu <strong>${esc(l.name)}</strong> <a href="#/laden/${encodeURIComponent(l.id)}">Ansehen</a>`;
     ergebnis.hidden = false; knopf.disabled = false; konfetti(ergebnis);
-    // Kam währenddessen ein neuer Laden dazu, erscheint er beim nächsten Öffnen oder Update.
   }
   malen();
   return { update: malen };

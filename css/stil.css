@@ -96,8 +96,20 @@ input:not([type=range], [type=radio]), select, textarea { width: 100%; min-width
 .avatare span { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; font-size: 1.6rem; transition: transform .2s cubic-bezier(.3, 1.8, .5, 1); }
 .avatare input:checked + span { background: var(--senf); transform: scale(1.08); } .avatare input:focus-visible + span { outline: 3px solid var(--p2); }
 
+/* Ladensuche und Gericht */
+.suche { position: relative; display: grid; gap: 10px; } .suche-info:empty { display: none; } .suche-info, .quelle { color: var(--leise); font-size: .9rem; }
+.vorschlaege { position: absolute; z-index: 6; inset: calc(100% + 4px) 0 auto; margin: 0; padding: 6px; list-style: none; max-height: 320px; overflow-y: auto; background: var(--papier); border: 1.5px solid var(--feld); border-radius: 14px; box-shadow: 0 12px 30px rgb(24 10 29 / .3); }
+.vorschlaege li { display: grid; padding: 9px 10px; min-height: 48px; border-radius: 9px; cursor: pointer; } .vorschlaege li:hover, .vorschlaege [aria-selected=true] { background: var(--bg); }
+.naehe { justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; color: var(--link); font: 600 1rem Rubik, sans-serif; text-decoration: underline; cursor: pointer; }
+.gerichte { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 8px; } .gerichte legend { padding: 0 0 10px; }
+.gerichte label { position: relative; font-weight: 500; } .gerichte input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.gerichte span { display: grid; place-items: center; min-height: 44px; padding: 0 16px; border-radius: 22px; box-shadow: inset 0 0 0 1.5px var(--feld); transition: transform .2s cubic-bezier(.3, 1.8, .5, 1); }
+.gerichte input:checked + span { background: var(--senf); color: #2b1030; box-shadow: none; font-weight: 700; transform: scale(1.04); } .gerichte input:focus-visible + span { outline: 3px solid var(--p2); outline-offset: 2px; }
+
 /* Bewerten */
 .buehne-doener { position: sticky; top: 8px; z-index: 5; }
+/* Beim Tippen braucht die Bildschirmtastatur den Platz */
+main:has(input:not([type=range], [type=radio]):focus, textarea:focus) .buehne-doener { position: relative; top: 0; }
 .doener { display: block; width: 100%; height: clamp(170px, 32vh, 290px); padding: 6px 0; --aura: 0; --klecks: 0; --roest: 0; }
 .live-note { position: absolute; top: 12px; left: 12px; padding: 9px 11px; border-radius: 10px; background: #ffc83d; color: #2b1030; font: 400 1.45rem/1 var(--schild); transform: rotate(-6deg); }
 .teil { transform-box: fill-box; transform-origin: center; transition: transform .38s cubic-bezier(.3, 1.8, .5, 1), opacity .2s; } .teil.weg { transform: scale(0); opacity: 0; }
@@ -126,13 +138,15 @@ input:not([type=range], [type=radio]), select, textarea { width: 100%; min-width
 .quittung::after { content: ""; position: absolute; inset: 100% 0 auto; height: 12px; background: conic-gradient(from 135deg at 50% 0, #fff 90deg, transparent 0) 50% 0 / 20px 12px repeat-x; }
 .stempel { display: grid; place-items: center; gap: 4px; width: 190px; height: 190px; margin: 8px 0 14px; border: 7px double #d9321a; border-radius: 50%; color: #d9321a; transform: rotate(-11deg); animation: stempeln .42s cubic-bezier(.5, 0, .9, .5) backwards; align-content: center; }
 .stempel strong { font: 400 4rem/1 var(--schild); } .stempel span { font: 400 .95rem/1.1 var(--schild); max-width: 140px; }
-.konfetti { position: absolute; left: 50%; top: 40%; pointer-events: none; z-index: 3; }
+.konfetti-ebene { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 30; } .konfetti { position: absolute; }
+.neu-anmelden { width: min(100% - 24px, 480px); max-height: calc(100% - 24px); padding: 0; border: 0; border-radius: 22px; background: var(--bg); color: inherit; } .neu-anmelden::backdrop { background: rgb(24 10 29 / .82); }
 
 /* Laden */
+.laden-inhalt { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
 .zurueck { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; } .zurueck::before { content: "‹"; margin-right: 6px; font-size: 1.4em; }
 .siegel { flex: none; display: grid; place-content: center; justify-items: center; width: 104px; height: 104px; border-radius: 50%; background: var(--senf); color: #2b1030; transform: rotate(8deg); font-weight: 600; font-size: .9rem; } .siegel strong { font: 400 2rem/1.1 var(--schild); }
 .netz { display: block; width: 100%; height: auto; } .netz text { fill: var(--leise); font: 500 13px Rubik, sans-serif; } .netz-gitter { fill: none; stroke: var(--linie); }
-.netz-person { transition: opacity .25s; } .netz-flaeche { fill: var(--farbe); fill-opacity: .16; stroke: var(--farbe); stroke-width: 2.5; stroke-linejoin: round; transform-origin: 170px 170px; animation: aufgehen .7s cubic-bezier(.3, 1.4, .5, 1); } .netz-person circle { fill: var(--farbe); stroke: var(--papier); stroke-width: 2; } .netz-person.gedimmt { opacity: .12; }
+.netz-person { transition: opacity .25s; } .netz-flaeche { fill: var(--farbe); fill-opacity: .16; stroke: var(--farbe); stroke-width: 2.5; stroke-linejoin: round; transform-origin: 170px 170px; } .frisch .netz-flaeche { animation: aufgehen .7s cubic-bezier(.3, 1.4, .5, 1); } .netz-person circle { fill: var(--farbe); stroke: var(--papier); stroke-width: 2; } .netz-person.gedimmt { opacity: .12; }
 .legende { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; } .legende button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; max-width: 100%; padding: 6px 14px; border: 1.5px solid var(--linie); border-radius: 22px; background: none; color: inherit; font: 500 .95rem Rubik, sans-serif; cursor: pointer; } .legende i { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--farbe); } .legende [aria-pressed=true] { border-color: var(--farbe); box-shadow: inset 0 0 0 1px var(--farbe); }
 summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; cursor: pointer; } summary::before { content: "+"; font: 400 1.1rem var(--schild); width: 1.3em; } details[open] > summary::before { content: "–"; } .bearbeiten { padding-block: 8px; } .bearbeiten form { padding-bottom: 12px; }
 .tabelle { overflow-x: auto; } table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; overflow-wrap: normal; } th, td { padding: 9px 8px; border-top: 1px solid var(--linie); text-align: right; font-weight: 400; } th:first-child { text-align: left; } thead th { font-weight: 600; border: 0; }

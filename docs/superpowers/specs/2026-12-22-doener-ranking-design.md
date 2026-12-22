@@ -25,6 +25,10 @@ Animationen stehen beim Eintragen im Weg.
 - **Rangliste:** Top 3 auf einem Podest aus Dönerspießen, Rest als Liste. Platzwechsel sind animiert.
 - **Bewerten:** neun Regler von 1 bis 10. Ein gezeichneter Döner reagiert auf jeden Regler.
   Am Ende fällt ein Stempel mit der Note; ab 9,0 gibt es Konfetti.
+- **Was gab’s:** Döner, Dürüm, Dönerbox, Dönerteller, Lahmacun, Falafel, Pide oder eigener Eintrag. (Ergänzt auf Wunsch)
+- **Ladensuche:** Vorschläge mit Adresse beim Tippen des Namens. Quelle ist OpenStreetMap über photon.komoot.io statt
+  Google, weil Google ein Abrechnungskonto verlangt und das dauerhafte Speichern der Adressen einschränkt.
+  Die Adresse auf der Ladenseite öffnet Google Maps. Ohne Suche geht es immer auch von Hand.
 - **Kategorien:** Brot, Fleisch, Soße, Salat, Preis-Leistung, Service, Dönermann-Aura, Nachbeben, Wiederkommen-Drang.
 - **Preisfeld:** gezahlter Preis in Euro, freiwillig. Rangliste und Ladenseite zeigen den Durchschnittspreis.
 - **Note:** `(2 × Fleisch + Summe der acht anderen) / 10`. Ladennote = Schnitt aller Bewertungen,
