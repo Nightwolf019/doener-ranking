@@ -4,6 +4,16 @@ Status: Ansatz und Entwurf am 22.12.2026 im Chat freigegeben („Live mit Fireba
 Änderung vom selben Tag auf Wunsch: Kleckerfaktor gestrichen, Service ergänzt, eigenes Preisfeld.
 Mit † markierte Punkte sind Festlegungen von Claude, die dort noch nicht genannt waren.
 
+## Ergänzung „Der Spieß“ (22.12.2026)
+Ersetzt die Punkte weiter unten, wo sie sich widersprechen:
+- Ein großer Spieß mit bis zu 8 Schichten ersetzt das Podest (`js/grafik/grill.js`, Canvas; die Beschriftung sind echte Links).
+- Je Person zählt der letzte Besuch, Note ab zwei Bewertern. Soße und Salat dürfen fehlen (`null`).
+- Regler starten leer, jede Kategorie muss gesetzt werden.
+- „Dürüm“ heißt „Yufka“, dazu `veggie` (ja/nein) und Filter über dem Spieß.
+- Einzelwerte und Kommentare erst nach der eigenen Bewertung.
+- Löschen einer Bewertung mit „Rückgängig“; ein Laden oder eine Person nimmt die Bewertungen mit.
+- Immer dunkel. Ab 1000 px Breite steht der Spieß links, die Ansicht rechts.
+
 ## Zweck
 Eine Webseite auf GitHub Pages, auf der eine Freundesgruppe besuchte Dönerläden bewertet
 und live eine gemeinsame Rangliste sieht. Deutsch, fürs Handy gestaltet, verspielt, mit

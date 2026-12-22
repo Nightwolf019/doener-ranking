@@ -5,7 +5,7 @@ const NAME = 'doener-ranking-';
 const DATEIEN = ['./', 'css/stil.css', 'schrift/bowlby-one.woff2', 'schrift/rubik.woff2', 'icon.svg', 'manifest.webmanifest', 'vendor/firebase.js',
   'js/app.js', 'js/beispiele.js', 'js/config.js', 'js/config-lesen.js', 'js/logik.js', 'js/orte.js', 'js/store.js', 'js/store-lokal.js', 'js/store-firebase.js',
   'js/ansichten/start.js', 'js/ansichten/rangliste.js', 'js/ansichten/bewerten.js', 'js/ansichten/laden.js', 'js/ansichten/ortssuche.js', 'js/ansichten/rad.js',
-  'js/grafik/spiess.js', 'js/grafik/doener.js', 'js/grafik/konfetti.js', 'js/grafik/netz.js'];
+  'js/grafik/spiess.js', 'js/grafik/grill.js', 'js/grafik/doener.js', 'js/grafik/konfetti.js', 'js/grafik/netz.js'];
 const adresse = d => new URL(d, self.registration.scope).href;
 const FERTIG = 'fertig';
 const seiten = new Map(); // Seite -> Vorrat, mit dem sie gestartet ist

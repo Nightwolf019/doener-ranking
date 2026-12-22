@@ -4,17 +4,24 @@ import { zeigeRangliste } from './ansichten/rangliste.js';
 import { zeigeBewerten } from './ansichten/bewerten.js';
 import { zeigeLaden } from './ansichten/laden.js';
 import { zeigeRad } from './ansichten/rad.js';
+import { rangliste } from './logik.js';
 
 const $ = id => document.getElementById(id);
-const app = $('app'), menue = $('menue'), leiste = $('leiste'), hinweisFeld = $('hinweis');
+const app = $('app'), spalte = $('spalte'), breit = matchMedia('(min-width: 1000px)'), menue = $('menue'), leiste = $('leiste'), hinweisFeld = $('hinweis');
 const ROUTEN = { '': zeigeRangliste, bewerten: zeigeBewerten, laden: zeigeLaden, rad: zeigeRad, ich: zeigePerson };
 
-let store, daten = null, ansicht = null, hinweisUhr;
+let store, daten = null, ansicht = null, links = null, hinweisUhr;
 
-function hinweis(text) {
+/** `aktion` = {text, tun} zeigt einen Knopf, etwa „Rückgängig“. */
+function hinweis(text, aktion) {
   (document.querySelector('dialog[open]') ?? document.body).append(hinweisFeld); // über einem offenen Dialog sichtbar
+  const zu = () => { hinweisFeld.hidden = true; };
   hinweisFeld.textContent = text; hinweisFeld.hidden = false;
-  clearTimeout(hinweisUhr); hinweisUhr = setTimeout(() => { hinweisFeld.hidden = true; }, 6000);
+  if (aktion) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = aktion.text;
+    b.addEventListener('click', () => { zu(); aktion.tun(); }); hinweisFeld.append(b);
+  }
+  clearTimeout(hinweisUhr); hinweisUhr = setTimeout(zu, aktion ? 8000 : 6000);
 }
 const merkplatz = () => 'doener-ich-' + store.modus;
 function ichLesen() { try { return JSON.parse(localStorage.getItem(merkplatz())); } catch { return null; } }
@@ -44,7 +51,16 @@ function zeige() {
   for (const a of menue.children) {
     if (a.getAttribute('href') === '#/' + route) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
-  ansicht = ROUTEN[route](app, kontext, ...teile);
+  // Am PC bleibt der Spieß links stehen, rechts steht die gewählte Ansicht oder der Erstplatzierte.
+  const zwei = breit.matches && angemeldet;
+  document.body.classList.toggle('zweispaltig', zwei);
+  if (!zwei) { links?.ende(); links = null; spalte.replaceChildren(); } else if (!links || links.ich !== kontext.ich.id) { links?.ende(); links = zeigeRangliste(spalte, kontext); links.ich = kontext.ich.id; }
+  spalte.hidden = !zwei;
+  if (zwei && !route) {
+    const erster = rangliste(daten.laeden, daten.bewertungen).find(e => e.platz);
+    app.dataset.ansicht = 'laden';
+    ansicht = erster ? zeigeLaden(app, kontext, encodeURIComponent(erster.laden.id)) : (app.innerHTML = '<section class="karte leer"><h2>Wo wart ihr zuletzt?</h2><p>Bewertet einen Laden, dann steht er hier.</p><a class="knopf" href="#/bewerten">Döner bewerten</a></section>', null);
+  } else ansicht = ROUTEN[route](app, kontext, ...teile);
   scrollTo(0, 0);
 }
 
@@ -68,14 +84,19 @@ async function start() {
   store.onAbgemeldet(neuAnmelden);
   leisteZeigen();
   if (!(await store.angemeldet())) await new Promise(fertig => zeigeAnmeldung(app, store, fertig));
+  let gesehen = null;
   store.abonnieren(neu => {
     const erstes = !daten;
     daten = neu;
-    if (erstes) zeige(); else ansicht?.update?.();
+    // Auf einem anderen Gerät gelöscht: neu fragen, wer hier isst.
+    const ich = ichLesen(), da = !!ich && neu.personen.some(p => p.id === ich.id);
+    if (ich && !da && (gesehen === ich.id || (erstes && neu.personen.length))) { try { localStorage.removeItem(merkplatz()); } catch { /* fragt dann beim nächsten Start */ } gesehen = null; zeige(); return; }
+    if (da) gesehen = ich.id;
+    if (erstes) zeige(); else { links?.update(); ansicht?.update?.(); }
   });
 }
 
-addEventListener('hashchange', zeige);
+addEventListener('hashchange', zeige); breit.addEventListener('change', zeige);
 addEventListener('online', leisteZeigen); addEventListener('offline', leisteZeigen);
 if (navigator.serviceWorker) {
   navigator.serviceWorker.register('sw.js').catch(() => {});

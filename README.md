@@ -3,8 +3,10 @@
 Wir bewerten jeden Dönerladen, den wir besuchen, und die Rangliste entscheidet. Läuft als Webseite auf dem Handy, auch ohne Netz.
 
 - **Kategorien (1–10):** Brot, Fleisch (zählt doppelt), Soße, Salat, Preis-Leistung, Service, Dönermann-Aura, Nachbeben, Wiederkommen-Drang
-- **Note:** (2 × Fleisch + alle anderen) ÷ 10. Ein Laden bekommt den Schnitt aller Bewertungen.
-- **Was gab’s:** Döner, Dürüm, Lahmacun … oder ein eigener Eintrag
+- **Note:** Schnitt aller Kategorien, Fleisch zählt doppelt. Soße und Salat kann man weglassen, dann zählen sie nicht mit.
+- **Rangliste:** Der Dönerspieß zeigt die besten 8 Läden, oben hängt Platz 1. Je Person zählt der letzte Besuch. Eine Note gibt es ab zwei Bewertern, vorher steht der Laden unter „Noch dünn belegt“.
+- **Was gab’s:** Döner, Yufka, Lahmacun … oder ein eigener Eintrag, mit Fleisch oder vegetarisch. Danach lässt sich die Rangliste filtern.
+- **Verdeckt:** Was die anderen gegeben haben, sieht man erst nach der eigenen Bewertung (nur in der Anzeige, kein technischer Schutz).
 - **Ladensuche:** Beim Tippen kommen Vorschläge mit Adresse aus OpenStreetMap (Dienst: photon.komoot.io, kostenlos und ohne Konto). Dorthin gehen der getippte Name und, falls erlaubt, der grobe Standort.
 - **Preis:** eigenes Feld je Besuch, die Rangliste zeigt den Durchschnitt.
 
@@ -48,7 +50,7 @@ Danach den Link und das Passwort an die Gruppe schicken. Jeder wählt einmal Nam
 npm install
 npx http-server .        # oder ein anderer kleiner Webserver
 npm test                 # Rechenlogik und Speicher
-npm run test:e2e         # Oberfläche, braucht zusätzlich Playwright mit Chromium
+npm run test:e2e         # Oberfläche, braucht zusätzlich Playwright mit Chromium (oder BROWSER_KANAL=chrome)
 npm run test:live        # Regeln und Live-Abgleich gegen die Firebase-Emulatoren (Java 21)
 npm run vendor           # vendor/firebase.js nach einem Firebase-Update neu bauen
 ```

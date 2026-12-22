@@ -2,7 +2,7 @@
 
 export const KATEGORIEN = [
   { id: 'brot', name: 'Brot', gewicht: 1, stufen: ['Pappe', 'Geht so', 'Solide', 'Knusprig', 'Ofengott'] },
-  { id: 'fleisch', name: 'Fleisch', gewicht: 2, stufen: ['Schuhsohle', 'Trocken', 'Ordentlich', 'Saftig', 'Vom Himmel gesäbelt'] },
+  { id: 'fleisch', name: 'Fleisch', gewicht: 2, stufen: ['Schuhsohle', 'Trocken', 'Ordentlich', 'Saftig', 'Vom Himmel gesäbelt'], stufenVeggie: ['Staubtrocken', 'Fad', 'Ordentlich', 'Würzig', 'Besser als Fleisch'] },
   { id: 'sosse', name: 'Soße', gewicht: 1, stufen: ['Wüste', 'Zaghaft', 'Rund', 'Cremig', 'Zum Baden'] },
   { id: 'salat', name: 'Salat', gewicht: 1, stufen: ['Welk', 'Müde', 'Frisch', 'Knackig', 'Direkt vom Feld'] },
   { id: 'preis', name: 'Preis-Leistung', gewicht: 1, stufen: ['Raubüberfall', 'Happig', 'Fair', 'Günstig', 'Geschenkt'] },
@@ -11,37 +11,52 @@ export const KATEGORIEN = [
   { id: 'nachbeben', name: 'Nachbeben', gewicht: 1, stufen: ['Notfall', 'Rumort', 'Ruhig', 'Zufrieden', 'Pures Glück'] },
   { id: 'wieder', name: 'Wiederkommen-Drang', gewicht: 1, stufen: ['Nie wieder', 'Nur im Notfall', 'Gern mal', 'Bald', 'Schon in der Schlange'] },
 ];
-export const GERICHTE = ['Döner', 'Dürüm', 'Dönerbox', 'Dönerteller', 'Lahmacun', 'Falafel', 'Pide'];
-const GEWICHT = KATEGORIEN.reduce((s, k) => s + k.gewicht, 0);
+export const GERICHTE = ['Döner', 'Yufka', 'Dönerbox', 'Dönerteller', 'Lahmacun', 'Falafel', 'Pide'];
+/** Diese Zutaten kann man weglassen; der Wert ist dann null und zählt nicht mit. */
+export const WEGLASSBAR = ['sosse', 'salat'];
+export const MIN_BEWERTER = 2;
 
-export const stufe = (kategorie, wert) => kategorie.stufen[Math.ceil(wert / 2) - 1];
-export const note = werte => KATEGORIEN.reduce((s, k) => s + werte[k.id] * k.gewicht, 0) / GEWICHT;
+export const stufe = (kategorie, wert, veggie = false) => (veggie && kategorie.stufenVeggie || kategorie.stufen)[Math.ceil(wert / 2) - 1];
+export const note = werte => {
+  const zaehlt = KATEGORIEN.filter(k => werte[k.id] != null);
+  return zaehlt.reduce((s, k) => s + werte[k.id] * k.gewicht, 0) / zaehlt.reduce((s, k) => s + k.gewicht, 0);
+};
+
+/** Dürüm steckt in einer Yufka und zählt deshalb dazu. */
+export const form = b => ['Yufka', 'Dürüm'].includes(b.gericht) ? 'yufka' : b.gericht === 'Döner' ? 'doener' : 'anderes';
+export const istVeggie = b => b.veggie ?? b.gericht === 'Falafel';
+export const sorteText = b => [b.gericht, istVeggie(b) && b.gericht !== 'Falafel' && 'vegetarisch'].filter(Boolean).join(', ');
+/** Wie eine Kategorie bei dieser Sorte heißt. */
+export const katName = (k, sorte) => k.id === 'brot' && sorte.form === 'yufka' ? 'Teig' : k.id === 'fleisch' && sorte.veggie ? 'Veggie-Füllung' : k.name;
+export const passt = (b, filter = {}) => (!filter.form || form(b) === filter.form) && (!filter.veggie || istVeggie(b));
+
+/** Je Person zählt nur der letzte Besuch; am selben Tag die später gespeicherte Bewertung. */
+export function zaehlende(bewertungen) {
+  const letzte = new Map();
+  for (const b of bewertungen) {
+    const da = letzte.get(b.personId);
+    if (!da || b.datum > da.datum || (b.datum === da.datum && b.erstellt >= da.erstellt)) letzte.set(b.personId, b);
+  }
+  return [...letzte.values()];
+}
 
 const schnitt = zahlen => zahlen.length ? zahlen.reduce((a, b) => a + b, 0) / zahlen.length : null;
 const gerundet = n => Math.round(n * 1e6) / 1e6; // gleicht Fließkommareste beim Vergleich aus
 
-export function rangliste(laeden, bewertungen) {
+/** Unter MIN_BEWERTER Personen bleibt `note` null und der Laden ohne Platz („dünn belegt“). `anzahl` = Bewerter. */
+export function rangliste(laeden, bewertungen, filter) {
   const liste = laeden.map(laden => {
-    const eigene = bewertungen.filter(b => b.ladenId === laden.id);
-    const n = schnitt(eigene.map(b => note(b.werte)));
-    return { laden, note: n === null ? null : gerundet(n), anzahl: eigene.length, preis: schnitt(eigene.map(b => b.preis).filter(p => p != null)), platz: null };
+    const alle = bewertungen.filter(b => b.ladenId === laden.id && passt(b, filter)), zaehlt = zaehlende(alle);
+    return { laden, note: zaehlt.length < MIN_BEWERTER ? null : gerundet(schnitt(zaehlt.map(b => note(b.werte)))), anzahl: zaehlt.length, preis: schnitt(alle.map(b => b.preis).filter(p => p != null)), platz: null };
   });
   liste.sort((a, b) => (b.note ?? -1) - (a.note ?? -1) || b.anzahl - a.anzahl || a.laden.name.localeCompare(b.laden.name, 'de'));
   liste.forEach((e, i) => { if (e.note !== null) e.platz = i + 1; });
   return liste;
 }
 
-export function profile(bewertungen) {
-  const jePerson = gruppieren(bewertungen);
-  return [...jePerson].map(([personId, liste]) => ({
-    personId, werte: Object.fromEntries(KATEGORIEN.map(k => [k.id, schnitt(liste.map(b => b.werte[k.id]))])),
-  }));
-}
-function gruppieren(liste) {
-  const m = new Map();
-  for (const b of liste) m.set(b.personId, [...(m.get(b.personId) ?? []), b]);
-  return m;
-}
+export const mittel = (bewertungen, katId) => schnitt(bewertungen.map(b => b.werte[katId]).filter(w => w != null));
+/** Werte je Person, aus denselben Bewertungen wie die Ladennote. */
+export const profile = bewertungen => zaehlende(bewertungen).map(b => ({ personId: b.personId, werte: b.werte }));
 
 export const memberId = name => 'p-' + encodeURIComponent(name.trim().normalize('NFC').toLocaleLowerCase('de'));
 export const neueId = () => crypto.randomUUID();

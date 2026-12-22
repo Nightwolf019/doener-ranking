@@ -84,6 +84,7 @@ export function storeFirebase(config, emulator) {
     onAbgemeldet(cb) { abgemeldetHoerer = cb; },
     abonnieren(cb) { datenHoerer = cb; verbinden(); return () => stops.forEach(s => s()); },
     personSpeichern: p => setzen('personen', p),
+    personLoeschen: id => loeschen('personen', id),
     ladenSpeichern: l => setzen('laeden', l),
     ladenLoeschen: id => loeschen('laeden', id),
     bewertungSpeichern: b => setzen('bewertungen', b),

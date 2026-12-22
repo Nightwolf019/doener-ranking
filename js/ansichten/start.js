@@ -24,11 +24,19 @@ export function zeigePerson(ziel, k) {
     <form class="karte stapel"><h2>Neu dabei?</h2>
     <label for="name">Dein Name</label><input id="name" maxlength="30" autocomplete="nickname" required>
     <fieldset class="avatare"><legend>Dein Avatar</legend>${AVATARE.map((a, i) => `<label><input type="radio" name="avatar" value="${a}" ${i ? '' : 'checked'}><span>${a}</span></label>`).join('')}</fieldset>
-    <p class="fehler" role="alert"></p><button class="knopf">Los geht’s</button></form>`;
+    <p class="fehler" role="alert"></p><button class="knopf">Los geht’s</button></form>
+    <details class="karte bearbeiten entfernen"><summary>Person entfernen</summary><div class="stapel"><label for="weg-wer">Wen?</label><select id="weg-wer"></select><button type="button" class="knopf knopf-leise">Person löschen</button></div></details>`;
+  const weg = ziel.querySelector('.entfernen'), wegWer = weg.querySelector('select');
+  weg.querySelector('button').addEventListener('click', () => {
+    const p = k.daten.personen.find(x => x.id === wegWer.value), dazu = k.daten.bewertungen.filter(b => b.personId === p?.id);
+    if (!p || !confirm(`${p.name} mit ${dazu.length === 1 ? 'einer Bewertung' : dazu.length + ' Bewertungen'} für alle löschen?`)) return;
+    dazu.forEach(b => k.store.bewertungLoeschen(b.id)); k.store.personLoeschen(p.id);
+  });
   const kasten = ziel.querySelector('.vorhandene'), form = ziel.querySelector('form');
   function update() {
     const liste = [...k.daten.personen].sort((a, b) => a.name.localeCompare(b.name, 'de'));
-    kasten.hidden = !liste.length;
+    kasten.hidden = weg.hidden = !liste.length;
+    const wahl = wegWer.value; wegWer.innerHTML = liste.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join(''); if (liste.some(p => p.id === wahl)) wegWer.value = wahl;
     kasten.innerHTML = '<h2>Schon dabei? Tipp dich an.</h2><div class="personen">' + liste.map(p => `<button type="button" class="person" data-id="${esc(p.id)}" aria-pressed="${p.id === ich?.id}"><span class="avatar">${esc(p.avatar)}</span>${esc(p.name)}</button>`).join('') + '</div>';
   }
   update();

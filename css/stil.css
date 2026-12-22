@@ -1,28 +1,20 @@
 @font-face { font-family: Bowlby; src: url(../schrift/bowlby-one.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: Rubik; src: url(../schrift/rubik.woff2) format("woff2"); font-weight: 300 900; font-display: swap; }
 
-:root {
-  color-scheme: light dark;
-  --bg: #e9e6ef; --papier: #fff; --tinte: #2b1030; --leise: #69546f; --linie: #d5ccdc; --feld: #8d7a93;
-  --paprika: #d9321a; --auf-paprika: #fff; --link: #b32411; --senf: #ffc83d; --fehler: #b3200c;
-  --p1: #d9321a; --p2: #1f7fc4; --p3: #c98500; --p4: #7b3fb0; --p5: #2e8b3d; --p6: #d1478f;
-  --nacht: #241029;
+:root { /* immer dunkel: Döner isst man abends, dann leuchtet der Grill */
+  color-scheme: dark;
+  --bg: #180a1d; --papier: #2a1631; --tinte: #fbf0dc; --leise: #c4aec6; --linie: #4a3252; --feld: #8d7296;
+  --paprika: #ff5f42; --auf-paprika: #240a05; --link: #ff8a73; --senf: #ffc83d; --fehler: #ff9a86;
+  --p1: #e8593f; --p2: #3b93d6; --p3: #c98500; --p4: #9a68d8; --p5: #35994a; --p6: #d95a9c;
+  --nacht: #0f0513;
   --schild: Bowlby, "Arial Black", sans-serif;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #180a1d; --papier: #2a1631; --tinte: #f8eef6; --leise: #bfa9c5; --linie: #4a3252; --feld: #8d7296;
-    --paprika: #ff5f42; --auf-paprika: #240a05; --link: #ff8a73; --fehler: #ff9a86;
-    --p1: #e8593f; --p2: #3b93d6; --p3: #c98500; --p4: #9a68d8; --p5: #35994a; --p6: #d95a9c;
-    --nacht: #0f0513;
-  }
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--tinte); font: 400 1rem/1.45 Rubik, system-ui, sans-serif; overflow-wrap: anywhere; }
 main { max-width: 560px; margin: 0 auto; padding: 8px 16px calc(116px + env(safe-area-inset-bottom)); display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
-h1, h2 { font-family: var(--schild); font-weight: 400; line-height: 1.05; margin: 0; text-wrap: balance; }
+h1, h2 { font-family: var(--schild); font-weight: 400; line-height: 1.05; margin: 0; text-wrap: balance; hyphens: auto; }
 h1 { font-size: clamp(1.9rem, 9vw, 2.6rem); } h2 { font-size: 1.15rem; }
 p { margin: 0; } small { color: var(--leise); font-size: .85rem; } a { color: var(--link); }
 :focus-visible { outline: 3px solid var(--p2); outline-offset: 2px; border-radius: 6px; }
@@ -63,16 +55,23 @@ input:not([type=range], [type=radio]), select, textarea { width: 100%; min-width
 .spiess { display: block; overflow: visible; }
 .spiess-dreh { animation: drehen 3.4s linear infinite; } .spiess-saft { animation: tropfen 2.8s ease-in infinite; }
 
-/* Podium */
-.podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 6px; padding: 20px 10px 16px; }
-.podest { position: relative; display: grid; justify-items: center; align-content: end; color: #fff; text-align: center; text-decoration: none; border-radius: 12px; }
-.podest .spiess { height: 128px; margin-bottom: -8px; } .podest.platz-1 .spiess { height: 176px; }
-.platz-1 { order: 2; } .platz-2 { order: 1; } .platz-3 { order: 3; }
-.sockel { width: 100%; display: grid; justify-items: center; align-content: start; gap: 6px; padding: 12px 4px; margin-bottom: 8px; border-radius: 10px 10px 4px 4px; color: #2b1030; background: #d5d8e2; }
-.platz-1 .sockel { background: #ffc83d; min-height: 104px; } .platz-2 .sockel { min-height: 82px; } .platz-3 .sockel { background: #dc9a63; min-height: 70px; }
-.sockel .platz { font: 400 .95rem/1 var(--schild); } .sockel .note { font-size: 1.55rem; } .platz-1 .sockel .note { font-size: 2.1rem; }
-.podest .laden-name { font-weight: 700; line-height: 1.2; min-height: 2.4em; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: .95rem; }
-.podest small { color: #f0dbe9; }
+/* Der Spieß als Rangliste. --achse und --fleisch setzt grill.js. */
+.nur-vorlesen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.filter .gerichte { align-items: center; } .filter .gerichte span { padding: 0 14px; }
+.filter .veggie input:checked + span { background: #7cc653; color: #12210c; }
+.grill { height: calc(62px + var(--n, 3) * 68px + 46px); min-height: 330px; background: linear-gradient(#0f0513, #1c0812); }
+.grill canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.schichten { list-style: none; margin: 0; padding: 0; position: absolute; inset: 62px 0 46px; }
+.schicht { position: absolute; left: 0; right: 0; height: 68px; padding: 0 12px 0 calc(var(--fleisch, 55%) + 12px); display: grid; align-content: center; gap: 2px; color: var(--tinte); text-decoration: none; will-change: transform; }
+.schicht .platz { position: absolute; left: var(--achse, 30%); top: 50%; display: grid; place-items: center; width: 34px; height: 34px; margin: -17px; border-radius: 50%; background: #1c0812; color: var(--tinte); font: 400 1.05rem/1 var(--schild); transition: background .15s, color .15s; }
+.schicht .laden-name { font-weight: 700; font-size: .93rem; line-height: 1.1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.schicht .werte { display: flex; align-items: baseline; gap: 8px; } .schicht .note { color: var(--senf); font-size: 1.55rem; transform-origin: 0 80%; transition: transform .16s cubic-bezier(.23, 1, .32, 1); } .schicht small, .schicht .note { white-space: nowrap; } .schicht .laden-name { hyphens: auto; } @media (max-width: 359px) { .schicht small { display: none; } .schicht .laden-name { font-size: .9rem; } .schicht { padding-right: 6px; } }
+.schicht:focus-visible .platz, .schicht:active .platz { background: var(--senf); color: #2b1030; } .schicht:focus-visible { outline-offset: -3px; }
+@media (hover: hover) { .schicht:hover .platz { background: var(--senf); color: #2b1030; } .schicht:hover .note { transform: scale(1.1); } .zeile:hover { background: #38203f; } }
+.grill-leer { position: absolute; inset: auto 12px 12px; display: grid; gap: 10px; padding: 18px; border-radius: 14px; background: var(--papier); } .grill:has(.grill-leer:not([hidden])) .anhalten { display: none; }
+.anhalten { position: absolute; right: 6px; bottom: 4px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--leise); cursor: pointer; } .anhalten svg { fill: currentColor; }
+.anhalten .los, .anhalten[aria-pressed=true] .halt { display: none; } .anhalten[aria-pressed=true] .los { display: block; } .anhalten:hover { color: var(--tinte); }
+.rest { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); } .rest:empty { display: none; } .rest h2 { margin-top: 12px; }
 
 /* Liste */
 .liste, .besuche { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
@@ -85,7 +84,7 @@ input:not([type=range], [type=radio]), select, textarea { width: 100%; min-width
 .menue { position: fixed; z-index: 10; inset: auto 0 0; display: flex; justify-content: center; align-items: center; gap: 6px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: var(--papier); border-top: 1px solid var(--linie); }
 .menue a { flex: 0 1 180px; display: grid; place-items: center; min-height: 52px; border-radius: 14px; font-weight: 600; color: var(--leise); text-decoration: none; }
 .menue a[aria-current] { color: var(--tinte); box-shadow: inset 0 0 0 2px var(--linie); }
-.menue .menue-haupt { background: var(--paprika); color: var(--auf-paprika); font: 400 1.05rem var(--schild); } .menue .menue-haupt[aria-current] { color: var(--auf-paprika); }
+.menue .menue-haupt { background: var(--paprika); color: var(--auf-paprika); font: 400 clamp(.88rem, 4.1vw, 1.05rem) var(--schild); overflow-wrap: normal; } .menue .menue-haupt[aria-current] { color: var(--auf-paprika); }
 
 /* Person wählen */
 .vorhandene { display: grid; gap: 12px; } .personen { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -123,13 +122,22 @@ main:has(input:not([type=range], [type=radio]):focus, textarea:focus) .buehne-do
 .koerper { transform-origin: 170px 270px; } .bebt .koerper { animation: beben .3s linear infinite; }
 .preisschild { background: #ffc83d; color: #2b1030; display: grid; gap: 10px; } .preisschild label { font: 400 1.15rem/1.1 var(--schild); }
 .preis-eingabe { display: flex; align-items: center; gap: 10px; font: 400 2rem/1 var(--schild); } .preis-eingabe input { font: inherit; width: 5.2em; background: #fff; color: #2b1030; border-color: #2b1030; min-height: 64px; } .preis-eingabe input::placeholder { color: #a795ab; } .preisschild .fehler { color: #8f1705; }
-.regler-liste { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); } .regler { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; column-gap: 8px; }
-.regler input { grid-column: 1 / -1; } .stufe { grid-column: 3; color: var(--leise); text-align: right; } .stufe b { font: 400 1.15rem var(--schild); color: var(--tinte); display: inline-block; min-width: 1.5em; }
+.regler-liste { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); } .regler { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: baseline; column-gap: 8px; }
+.regler input { grid-column: 1 / -1; } .doppelt { white-space: nowrap; } .regler label { overflow-wrap: normal; } .stufe { grid-column: 3; color: var(--leise); text-align: right; } .stufe b { font: 400 1.15rem var(--schild); color: var(--tinte); display: inline-block; min-width: 1.5em; }
 .regler input { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: none; cursor: pointer; touch-action: pan-y; }
 .regler input::-webkit-slider-runnable-track { height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--paprika) var(--fuellung), var(--linie) var(--fuellung)); }
 .regler input::-moz-range-track { height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--paprika) var(--fuellung), var(--linie) var(--fuellung)); }
 .regler input::-webkit-slider-thumb { -webkit-appearance: none; width: 32px; height: 32px; margin-top: -10px; border: 5px solid #e23a22; border-radius: 50%; background: conic-gradient(#f4694f 0 14%, #ffd9c9 14% 19%, #f4694f 19% 47%, #ffd9c9 47% 52%, #f4694f 52% 81%, #ffd9c9 81% 86%, #f4694f 86%); }
 .regler input::-moz-range-thumb { width: 22px; height: 22px; border: 5px solid #e23a22; border-radius: 50%; background: #f4694f; }
+
+/* Yufka und vegetarisch */
+.doener:not(.yufka) .nur-yufka, .doener.yufka .nur-doener, .doener:not(.vegetarisch) .veggie, .doener.vegetarisch .mit-fleisch, .doener.yufka .tropfen { display: none; }
+.fladen, .rolle, .fuellung, .brot.hinten { transform-box: fill-box; transform-origin: center; } .rolle { opacity: 0; }
+.yufka .fuellung { translate: 0 42px; } .quillt .fleisch:not(.weg) { transform: scale(1.24); }
+.regler .ohne { justify-self: start; min-height: 32px; padding: 2px 12px; border: 1.5px solid var(--feld); border-radius: 16px; background: none; color: var(--leise); font: 500 .85rem Rubik, sans-serif; cursor: pointer; } .regler .ohne[aria-pressed=true] { background: var(--senf); border-color: var(--senf); color: #2b1030; }
+.offen input::-webkit-slider-thumb, .weggelassen input::-webkit-slider-thumb { border-color: var(--feld); background: var(--papier); } .offen input::-moz-range-thumb, .weggelassen input::-moz-range-thumb { border-color: var(--feld); background: var(--papier); }
+.weggelassen input { opacity: .45; } .live-note.zaehler { font-size: 1rem; }
+.gespeichert { color: #23702f; } .gespeichert::before { content: ""; display: inline-block; width: 12px; height: 6px; margin: 0 8px 4px 0; border: solid; border-width: 0 0 3px 3px; transform: rotate(-45deg); }
 
 /* Stempel */
 .ergebnis { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0; padding: 20px; background: rgb(24 10 29 / .82); display: grid; place-items: center; overflow: hidden; }
@@ -153,9 +161,21 @@ summary { min-height: 44px; display: flex; align-items: center; font-weight: 600
 .besuch { display: flex; gap: 12px; } .besuch > div { flex: 1; min-width: 0; display: grid; gap: 4px; }
 .aktionen { display: flex; gap: 18px; } .aktionen > * { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--link); font: 600 1rem Rubik, sans-serif; text-decoration: underline; cursor: pointer; }
 
+.sorten { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; } .sorten b { font: 400 1.1rem/1 var(--schild); color: var(--senf); margin-left: 4px; }
+.hinweis:not([hidden]) { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .hinweis button { min-height: 44px; margin: -10px -6px; padding: 0 12px; border: 0; background: none; color: #a11d0a; font: 700 1rem Rubik, sans-serif; text-decoration: underline; cursor: pointer; }
+
 /* Rad */
 .rad-platz { display: grid; place-items: center; } .rad { width: min(100%, 430px); height: auto; } .rad text { font-family: Rubik, sans-serif; font-weight: 700; } .rad-dreh { transform-origin: 200px 200px; }
 .rad-ergebnis { position: relative; text-align: center; } .rad-ergebnis strong { display: block; font: 400 1.7rem/1.15 var(--schild); margin: 6px 0; } .rad-ergebnis:not([hidden]) { animation: aufgehen .5s cubic-bezier(.3, 1.6, .5, 1); }
+
+/* PC: Spieß links, Laden rechts */
+@media (min-width: 1000px) {
+  .zweispaltig { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 580px) minmax(0, 580px) minmax(0, 1fr); column-gap: 24px; align-items: start; }
+  .zweispaltig > .markise, .zweispaltig > .leiste { grid-column: 1 / -1; }
+  .spalte { grid-column: 2; position: sticky; top: 8px; display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); max-height: calc(100vh - 96px); overflow-y: auto; padding: 8px 4px 24px; }
+  .zweispaltig main { grid-column: 3; width: 100%; margin: 0; padding-inline: 4px; } .zweispaltig .kopf-laden .zurueck { display: none; }
+  .zweispaltig .schicht .laden-name { font-size: 1.15rem; }
+}
 
 @keyframes ausrollen { from { transform: scaleY(0); } }
 @keyframes glimmen { to { opacity: 1; transform: scale(1.06); } }

@@ -28,6 +28,7 @@ export function storeLokal(speicher, fenster) {
     onAbgemeldet() {},
     abonnieren(cb) { hoerer.add(cb); cb(lesen()); return () => hoerer.delete(cb); },
     personSpeichern: p => aendern('personen', p.id, p),
+    personLoeschen: id => aendern('personen', id, null),
     ladenSpeichern: l => aendern('laeden', l.id, l),
     ladenLoeschen: id => aendern('laeden', id, null),
     bewertungSpeichern: b => aendern('bewertungen', b.id, b),

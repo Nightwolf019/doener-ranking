@@ -32,26 +32,26 @@ async function geraet(name) {
 }
 const bewerten = async (s, laden, n) => {
   await s.goto(t.url + '#/'); await s.getByRole('heading', { name: 'Rangliste' }).waitFor(); await s.goto(t.url + '#/bewerten'); await s.getByLabel('Welcher Laden?').selectOption({ label: laden });
-  await setze(s, alle(n)); await s.getByRole('button', { name: 'Bewertung abgeben' }).click(); await s.locator('.stempel').waitFor();
+  await setze(s, alle(n)); await s.getByRole('button', { name: 'Bewertung speichern' }).click(); await s.locator('.stempel').waitFor();
 };
 
 test('live zwischen zwei Geräten, gleichzeitig, offline und nach Neuladen', async () => {
   const a = await geraet('Öz'), b = await geraet('Kim');
   await a.goto(t.url + '#/bewerten'); await a.getByLabel('Welcher Laden?').selectOption({ label: '+ Neuer Laden' });
   await a.getByLabel('Name des Ladens').fill('Livegrill'); await setze(a, alle(6)); await a.getByLabel('Was hat’s gekostet?').fill('5');
-  await a.getByRole('button', { name: 'Bewertung abgeben' }).click(); await a.locator('.stempel', { hasText: '6,0' }).waitFor();
-  await b.locator('[data-platz="1"]', { hasText: 'Livegrill' }).waitFor(); // erscheint ohne Neuladen
+  await a.getByRole('button', { name: 'Bewertung speichern' }).click(); await a.locator('.stempel', { hasText: '6,0' }).waitFor();
+  await b.locator('[data-laden]', { hasText: /Livegrill.*Es fehlt noch eine Bewertung/s }).waitFor(); // erscheint ohne Neuladen, mit einem Bewerter noch ohne Note
 
   await Promise.all([bewerten(a, 'Livegrill', 10), bewerten(b, 'Livegrill', 10)]);
-  await b.goto(t.url + '#/'); await b.locator('[data-laden]', { hasText: '8,7' }).waitFor(); // Schnitt 6, 10, 10; mit nur einer der beiden wäre es 8,0
+  await b.goto(t.url + '#/'); await b.locator('[data-laden]', { hasText: '10,0' }).waitFor(); // je Person der letzte Besuch: 10 und 10; fehlte eine, gäbe es keine Note oder 8,0
 
   await b.context().setOffline(true);
   await bewerten(b, 'Livegrill', 4); // hängt nicht
-  await b.goto(t.url + '#/').catch(() => {}); await b.locator('[data-laden]', { hasText: '7,5' }).waitFor();
+  await b.goto(t.url + '#/').catch(() => {}); await b.locator('[data-laden]', { hasText: '7,0' }).waitFor();
   await b.context().setOffline(false);
-  await a.goto(t.url + '#/'); await a.locator('[data-laden]', { hasText: '7,5' }).waitFor({ timeout: 25000 });
+  await a.goto(t.url + '#/'); await a.locator('[data-laden]', { hasText: '7,0' }).waitFor({ timeout: 25000 });
 
-  await a.reload(); await a.locator('[data-laden]', { hasText: '7,5' }).waitFor();
+  await a.reload(); await a.locator('[data-laden]', { hasText: '7,0' }).waitFor();
   assert.deepEqual(t.fehler, []);
 });
 
@@ -66,10 +66,10 @@ test('Sitzung läuft ab: Anmeldung erscheint, abgelehnte Bewertung wird nachgere
   await s.getByLabel('Gruppenpasswort').fill(PW); await s.getByRole('button', { name: 'Aufmachen' }).click();
   await s.getByLabel('Gruppenpasswort').waitFor({ state: 'detached' });
   await regeln("rules_version='2';service cloud.firestore{match /databases/{d}/documents{match /{x=**}{allow read:if true;allow write:if false;}}}");
-  await s.getByRole('button', { name: 'Bewertung abgeben' }).click(); await s.getByText('auf diesem Gerät aufgehoben').waitFor();
+  await s.getByRole('button', { name: 'Bewertung speichern' }).click(); await s.getByText('auf diesem Gerät aufgehoben').waitFor();
   await regeln(readFileSync('firestore.rules', 'utf8'));
   await s.goto(t.url + '#/'); await s.reload();
-  await s.locator('[data-platz]', { hasText: 'Nachreichgrill' }).waitFor({ timeout: 15000 });
+  await s.locator('[data-laden]', { hasText: /Nachreichgrill.*Es fehlt noch eine Bewertung/s }).waitFor({ timeout: 15000 });
 });
 test('hängende Kontoprüfung bremst den Start nicht; verweigertes Lesen zeigt bleibenden Fehler', async () => {
   const s = await geraet('Eva');
@@ -81,4 +81,13 @@ test('hängende Kontoprüfung bremst den Start nicht; verweigertes Lesen zeigt b
   await z.getByLabel('Gruppenpasswort').fill(PW); await z.getByRole('button', { name: 'Aufmachen' }).click();
   await z.getByRole('button', { name: 'Noch einmal versuchen' }).waitFor();
   await regeln(readFileSync('firestore.rules', 'utf8'));
+});
+test('Yufka vegetarisch ohne Soße kommt an; gelöschte Person wird auf ihrem Gerät neu gefragt', async () => {
+  const a = await geraet('Ada'), b = await geraet('Ben');
+  await a.goto(t.url + '#/bewerten'); await a.getByLabel('Welcher Laden?').selectOption({ label: '+ Neuer Laden' }); await a.getByLabel('Name des Ladens').fill('Yufkahaus');
+  await setze(a, alle(8)); await a.getByRole('radio', { name: 'Yufka' }).check(); await a.getByRole('radio', { name: 'Vegetarisch' }).check(); await a.getByRole('button', { name: 'Ohne Soße' }).click();
+  await a.getByRole('button', { name: 'Bewertung speichern' }).click(); await a.locator('.stempel', { hasText: '8,0' }).waitFor();
+  await b.locator('[data-laden]', { hasText: /Yufkahaus.*Es fehlt noch eine Bewertung/s }).waitFor();
+  b.on('dialog', d => d.accept()); await b.goto(t.url + '#/ich'); await b.getByText('Person entfernen').click(); await b.getByLabel('Wen?').selectOption({ label: 'Ada' }); await b.getByRole('button', { name: 'Person löschen' }).click();
+  await a.getByText('Wer bist du?').waitFor();
 });

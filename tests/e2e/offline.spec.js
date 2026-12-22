@@ -24,5 +24,5 @@ test('alle Dateien der App liegen im Offline-Vorrat und existieren', async () =>
   const liste = JSON.parse(readFileSync('sw.js', 'utf8').match(/const DATEIEN = (\[[^\]]+\])/)[1].replaceAll("'", '"').replace(/,\s*\]/, ']'));
   for (const d of liste) assert.ok(d === './' || existsSync(d), d);
   const { readdirSync } = await import('node:fs');
-  for (const d of readdirSync('js', { recursive: true }).filter(d => d.endsWith('.js'))) assert.ok(liste.includes('js/' + d), d);
+  for (const d of readdirSync('js', { recursive: true }).filter(d => d.endsWith('.js'))) assert.ok(liste.includes('js/' + d.replaceAll('\\', '/')), d);
 });

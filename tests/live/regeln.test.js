@@ -29,6 +29,8 @@ test('nur das Gruppenkonto kommt hinein', async () => {
   await assertSucceeds(schreibe(gruppe, 'personen', { name: 'Öz', avatar: '🥙' }));
   await assertSucceeds(schreibe(gruppe, 'bewertungen', gut));
   await assertSucceeds(schreibe(gruppe, 'bewertungen', { ...gut, preis: null }));
+  await assertSucceeds(schreibe(gruppe, 'bewertungen', { ...gut, gericht: 'Yufka', veggie: true, werte: { ...werte, sosse: null, salat: null } }));
+  await assertSucceeds(deleteDoc(doc(gruppe, 'personen/x')));
   await assertSucceeds(getDoc(doc(gruppe, 'bewertungen/x')));
   await assertSucceeds(deleteDoc(doc(gruppe, 'bewertungen/x')));
   await assertFails(schreibe(gruppe, 'anderes', { a: 1 }));
@@ -37,7 +39,7 @@ test('ungültige Daten werden abgelehnt', async () => {
   const ohneBrot = { ...werte }; delete ohneBrot.brot;
   for (const falsch of [
     { werte: { ...werte, brot: 11 } }, { werte: { ...werte, brot: 0 } }, { werte: { ...werte, brot: 5.5 } },
-    { werte: { ...werte, extra: 5 } }, { werte: ohneBrot }, { preis: -1 }, { preis: 101 }, { preis: '7' },
+    { werte: { ...werte, extra: 5 } }, { werte: ohneBrot }, { werte: { ...werte, brot: null } }, { veggie: 'ja' }, { preis: -1 }, { preis: 101 }, { preis: '7' },
     { kommentar: 'x'.repeat(501) }, { datum: 'gestern' }, { zusatz: 1 }, { gericht: 'x'.repeat(41) }, { gericht: 5 },
   ]) await assertFails(schreibe(gruppe, 'bewertungen', { ...gut, ...falsch }));
   await assertFails(schreibe(gruppe, 'laeden', { ...laden, name: 'x'.repeat(61) }));
