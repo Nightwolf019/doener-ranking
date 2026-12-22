@@ -1,0 +1,45 @@
+# Döner-Ranking – Entwurf
+
+Status: Ansatz und Entwurf am 22.12.2026 im Chat freigegeben („Live mit Firebase“).
+Mit † markierte Punkte sind Festlegungen von Claude, die dort noch nicht genannt waren.
+
+## Zweck
+Eine Webseite auf GitHub Pages, auf der eine Freundesgruppe besuchte Dönerläden bewertet
+und live eine gemeinsame Rangliste sieht. Deutsch, fürs Handy gestaltet, verspielt, mit
+eigenen Grafiken und Animationen.
+
+**Nicht in Version 1:** Fotos, Karte, mehrere Gruppen, persönliche Konten.
+**Darf nicht passieren:** Freunde müssen ein Konto anlegen; Bewertungen gehen verloren;
+Animationen stehen beim Eintragen im Weg.
+
+## Ansätze
+| Ansatz | Für | Gegen |
+|---|---|---|
+| **Firebase live (gewählt)** | sofort bei allen sichtbar, kostenloser Tarif, nur Gruppenpasswort | einmalige Einrichtung |
+| Per Link teilen | keine Einrichtung | lückenhaft, Handarbeit |
+
+## Verhalten
+- **Start:** Gruppenpasswort, dann Name und Avatar. Das Gerät merkt sich beides. Auf einem
+  zweiten Gerät wählt man seinen vorhandenen Namen aus.†
+- **Rangliste:** Top 3 auf einem Podest aus Dönerspießen, Rest als Liste. Platzwechsel sind animiert.
+- **Bewerten:** acht Regler von 1 bis 10. Ein gezeichneter Döner reagiert auf jeden Regler.
+  Am Ende fällt ein Stempel mit der Note; ab 9,0 gibt es Konfetti.
+- **Kategorien:** Brot, Fleisch, Soße, Salat, Preis-Leistung, Dönermann-Aura, Nachbeben, Wiederkommen-Drang.
+- **Kleckerfaktor:** 1 „Hemd sauber“ bis 5 „Totalschaden“, zählt nicht zur Note.
+- **Note:** `(2 × Fleisch + Summe der sieben anderen) / 9`. Ladennote = Schnitt aller Bewertungen,
+  angezeigt mit einer Nachkommastelle. Gleichstand: mehr Bewertungen, dann Name.†
+- **Jeder Besuch ist eine eigene Bewertung.** Eigene Bewertungen kann man ändern und löschen.†
+- **Ladenseite:** Netzdiagramm mit einer Fläche je Person (Schnitt ihrer Besuche)†, dazu Preis, Datum, Kommentar.
+- **Dönerrad:** wählt zufällig einen eingetragenen Laden.
+- **Vorschau:** Ohne Firebase-Konfiguration läuft die Seite mit Beispieldaten nur auf dem Gerät
+  und zeigt das deutlich an.†
+
+## Zugang und Sicherheit
+Ein gemeinsames Firebase-Konto (feste Adresse, Passwort = Gruppenpasswort). Nur dieses Konto
+darf lesen und schreiben. Das Repo muss öffentlich sein, weil GitHub Pages kostenlos nur so geht;
+Code und Firebase-Konfiguration sind also sichtbar, die Bewertungen nicht. Innerhalb der Gruppe
+gilt Vertrauen: Die App prüft nicht, ob jemand den Namen eines anderen wählt.
+
+## Technik
+Wie die Vorlage `angebote-pp04w`: statische Dateien ohne Build-Schritt, hell und dunkel,
+offline startfähig, `noindex`. Firebase liegt als fertige Datei im Repo.
