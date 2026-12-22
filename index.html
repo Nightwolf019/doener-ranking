@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#d9321a">
+<meta name="description" content="Wir ranken jeden Dönerladen, den wir besuchen.">
+<title>Döner-Ranking</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="schrift/bowlby-one.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/stil.css">
+</head>
+<body>
+<div class="markise" aria-hidden="true"></div>
+<div id="leiste" class="leiste" role="status" hidden></div>
+<main id="app"><p class="laden-warten">Der Spieß wird angeheizt …</p></main>
+<nav id="menue" class="menue" aria-label="Hauptmenü" hidden>
+  <a href="#/">Rangliste</a>
+  <a href="#/bewerten" class="menue-haupt">Bewerten</a>
+  <a href="#/rad">Dönerrad</a>
+</nav>
+<div id="hinweis" class="hinweis" role="alert" hidden></div>
+<noscript><p class="laden-warten">Diese Seite braucht JavaScript.</p></noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

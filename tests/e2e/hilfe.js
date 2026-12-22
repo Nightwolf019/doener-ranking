@@ -1,0 +1,47 @@
+import http from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { extname, join, normalize } from 'node:path';
+
+const { chromium } = createRequire(import.meta.url)('playwright');
+const TYP = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
+
+export async function starten() {
+  const ersatz = new Map(); // Pfad -> Text, um im Test eine neue Version auszuliefern
+  const server = http.createServer(async (anfrage, antwort) => {
+    let pfad = normalize(decodeURIComponent(new URL(anfrage.url, 'http://x').pathname));
+    if (pfad.endsWith('/')) pfad += 'index.html';
+    try {
+      const inhalt = ersatz.get(pfad) ?? await readFile(join(process.cwd(), pfad));
+      antwort.writeHead(200, { 'content-type': TYP[extname(pfad)] ?? 'text/plain' }).end(inhalt);
+    } catch { antwort.writeHead(404).end(); }
+  });
+  await new Promise(ok => server.listen(0, '127.0.0.1', ok));
+  const browser = await chromium.launch();
+  const url = `http://127.0.0.1:${server.address().port}/`;
+  const fehler = [];
+  return {
+    browser, url, fehler, ersatz, server,
+    async seite({ config, ...optionen } = {}) {
+      const kontext = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'de-DE', serviceWorkers: 'block', reducedMotion: 'reduce', ...optionen });
+      if (config) await kontext.route('**/js/config.js', r => r.fulfill({ contentType: 'text/javascript', body: config }));
+      const seite = await kontext.newPage();
+      seite.setDefaultTimeout(8000);
+      seite.on('pageerror', e => fehler.push(String(e)));
+      return seite;
+    },
+    async ende() { await browser.close(); server.closeAllConnections(); server.close(); },
+  };
+}
+
+export async function alsPerson(seite, url, name = 'Testi') {
+  await seite.goto(url);
+  await seite.getByLabel('Dein Name').fill(name);
+  await seite.getByRole('button', { name: 'Los geht’s' }).click();
+  await seite.getByRole('heading', { name: 'Rangliste' }).waitFor();
+}
+export async function setze(seite, werte) {
+  for (const [name, wert] of Object.entries(werte)) await seite.getByLabel(name, { exact: true }).fill(String(wert));
+}
+export const ALLE = ['Brot', 'Fleisch', 'Soße', 'Salat', 'Preis-Leistung', 'Service', 'Dönermann-Aura', 'Nachbeben', 'Wiederkommen-Drang'];
+export const alle = n => Object.fromEntries(ALLE.map(k => [k, n]));

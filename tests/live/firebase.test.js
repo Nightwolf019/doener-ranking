@@ -1,0 +1,53 @@
+// Zwei Geräte gegen die echten Firebase-Emulatoren, über die Oberfläche bedient.
+import test, { before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { starten, setze, alle } from '../e2e/hilfe.js';
+
+const PROJEKT = 'demo-doener', PW = 'extrascharf';
+const config = `export const firebaseConfig={apiKey:'demo',projectId:'${PROJEKT}',appId:'1:1:web:1'};export const emulator=true;`;
+let t;
+before(async () => {
+  const kopf = { 'content-type': 'application/json', authorization: 'Bearer owner' };
+  await fetch(`http://127.0.0.1:9099/emulator/v1/projects/${PROJEKT}/accounts`, { method: 'DELETE', headers: kopf });
+  await fetch(`http://127.0.0.1:8080/emulator/v1/projects/${PROJEKT}/databases/(default)/documents`, { method: 'DELETE' });
+  await fetch(`http://127.0.0.1:8080/emulator/v1/projects/${PROJEKT}:securityRules`, { method: 'PUT', body: JSON.stringify({ rules: { files: [{ name: 'firestore.rules', content: readFileSync('firestore.rules', 'utf8') }] } }) });
+  const r = await fetch('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'gruppe@doener-ranking.example', password: PW }) });
+  assert.ok(r.ok);
+  t = await starten();
+});
+after(() => t.ende());
+
+async function geraet(name) {
+  const s = await t.seite({ config }); await s.goto(t.url);
+  await s.getByLabel('Gruppenpasswort').fill('falsch1'); await s.getByRole('button', { name: 'Aufmachen' }).click();
+  await s.getByText('Falsches Passwort.').waitFor();
+  await s.getByLabel('Gruppenpasswort').fill(PW); await s.getByRole('button', { name: 'Aufmachen' }).click();
+  await s.getByLabel('Dein Name').fill(name); await s.getByRole('button', { name: 'Los geht’s' }).click();
+  await s.getByRole('heading', { name: 'Rangliste' }).waitFor();
+  return s;
+}
+const bewerten = async (s, laden, n) => {
+  await s.goto(t.url + '#/'); await s.goto(t.url + '#/bewerten'); await s.getByLabel('Welcher Laden?').selectOption({ label: laden });
+  await setze(s, alle(n)); await s.getByRole('button', { name: 'Bewertung abgeben' }).click(); await s.locator('.stempel').waitFor();
+};
+
+test('live zwischen zwei Geräten, gleichzeitig, offline und nach Neuladen', async () => {
+  const a = await geraet('Öz'), b = await geraet('Kim');
+  await a.goto(t.url + '#/bewerten'); await a.getByLabel('Welcher Laden?').selectOption({ label: '+ Neuer Laden' });
+  await a.getByLabel('Name des Ladens').fill('Livegrill'); await setze(a, alle(6)); await a.getByLabel('Was hat er gekostet?').fill('8');
+  await a.getByRole('button', { name: 'Bewertung abgeben' }).click(); await a.locator('.stempel', { hasText: '6,0' }).waitFor();
+  await b.locator('[data-platz="1"]', { hasText: 'Livegrill' }).waitFor(); // erscheint ohne Neuladen
+
+  await Promise.all([bewerten(a, 'Livegrill', 8), bewerten(b, 'Livegrill', 10)]);
+  await b.goto(t.url + '#/'); await b.locator('[data-laden]', { hasText: '8,0' }).waitFor(); // Schnitt 6, 8, 10
+
+  await b.context().setOffline(true);
+  await bewerten(b, 'Livegrill', 4); // hängt nicht
+  await b.goto(t.url + '#/').catch(() => {}); await b.locator('[data-laden]', { hasText: '7,0' }).waitFor();
+  await b.context().setOffline(false);
+  await a.goto(t.url + '#/'); await a.locator('[data-laden]', { hasText: '7,0' }).waitFor({ timeout: 25000 });
+
+  await a.reload(); await a.locator('[data-laden]', { hasText: '7,0' }).waitFor();
+  assert.deepEqual(t.fehler, []);
+});
