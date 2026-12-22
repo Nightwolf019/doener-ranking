@@ -1,6 +1,7 @@
 # Döner-Ranking – Entwurf
 
 Status: Ansatz und Entwurf am 22.12.2026 im Chat freigegeben („Live mit Firebase“).
+Änderung vom selben Tag auf Wunsch: Kleckerfaktor gestrichen, Service ergänzt, eigenes Preisfeld.
 Mit † markierte Punkte sind Festlegungen von Claude, die dort noch nicht genannt waren.
 
 ## Zweck
@@ -22,11 +23,11 @@ Animationen stehen beim Eintragen im Weg.
 - **Start:** Gruppenpasswort, dann Name und Avatar. Das Gerät merkt sich beides. Auf einem
   zweiten Gerät wählt man seinen vorhandenen Namen aus.†
 - **Rangliste:** Top 3 auf einem Podest aus Dönerspießen, Rest als Liste. Platzwechsel sind animiert.
-- **Bewerten:** acht Regler von 1 bis 10. Ein gezeichneter Döner reagiert auf jeden Regler.
+- **Bewerten:** neun Regler von 1 bis 10. Ein gezeichneter Döner reagiert auf jeden Regler.
   Am Ende fällt ein Stempel mit der Note; ab 9,0 gibt es Konfetti.
-- **Kategorien:** Brot, Fleisch, Soße, Salat, Preis-Leistung, Dönermann-Aura, Nachbeben, Wiederkommen-Drang.
-- **Kleckerfaktor:** 1 „Hemd sauber“ bis 5 „Totalschaden“, zählt nicht zur Note.
-- **Note:** `(2 × Fleisch + Summe der sieben anderen) / 9`. Ladennote = Schnitt aller Bewertungen,
+- **Kategorien:** Brot, Fleisch, Soße, Salat, Preis-Leistung, Service, Dönermann-Aura, Nachbeben, Wiederkommen-Drang.
+- **Preisfeld:** gezahlter Preis in Euro, freiwillig. Rangliste und Ladenseite zeigen den Durchschnittspreis.
+- **Note:** `(2 × Fleisch + Summe der acht anderen) / 10`. Ladennote = Schnitt aller Bewertungen,
   angezeigt mit einer Nachkommastelle. Gleichstand: mehr Bewertungen, dann Name.†
 - **Jeder Besuch ist eine eigene Bewertung.** Eigene Bewertungen kann man ändern und löschen.†
 - **Ladenseite:** Netzdiagramm mit einer Fläche je Person (Schnitt ihrer Besuche)†, dazu Preis, Datum, Kommentar.

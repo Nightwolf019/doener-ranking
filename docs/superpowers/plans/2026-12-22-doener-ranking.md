@@ -31,15 +31,15 @@
 **Files:** Create `js/logik.js`, `package.json`; Test `tests/logik.test.js`
 
 **Produces:**
-- `KATEGORIEN: {id, name, gewicht, frage}[]`, IDs `brot fleisch sosse salat preis aura nachbeben wieder`
-- `KLECKER: string[5]`
+- `KATEGORIEN: {id, name, gewicht, frage}[]`, IDs `brot fleisch sosse salat preis service aura nachbeben wieder`
+- `preisLesen(text) -> number|null|NaN` (`7,50` und `7.50` ergeben 7.5; leer ergibt null; Unsinn, 0 oder über 100 ergibt NaN)
 - `note(werte) -> number`
-- `rangliste(laeden, bewertungen) -> {laden, note: number|null, anzahl, platz: number|null}[]`
+- `rangliste(laeden, bewertungen) -> {laden, note: number|null, anzahl, preis: number|null, platz: number|null}[]` (`preis` = Durchschnittspreis)
 - `profile(bewertungen) -> {personId, werte}[]`
 - `memberId(name) -> string`; `esc(text) -> string`; `zahl(n) -> string`
-- Bewertung: `{id, ladenId, personId, werte, klecker, preis: number|null, datum: 'YYYY-MM-DD', kommentar, erstellt}`
+- Bewertung: `{id, ladenId, personId, werte, preis: number|null, datum: 'YYYY-MM-DD', kommentar, erstellt}`
 
-- [ ] Tests schreiben: alle Werte 5 ergibt 5; Fleisch 10 und sonst 1 ergibt `27/9 = 3`; Laden ohne Bewertung hat `note === null`, `platz === null` und steht hinten; Gleichstand nach Anzahl, dann Name; `memberId(' Öz ') === memberId('öz')`; `zahl(8.44) === '8,4'`; `esc('<b>') === '&lt;b&gt;'`
+- [ ] Tests schreiben: alle Werte 5 ergibt 5; Fleisch 10 und sonst 1 ergibt `28/10 = 2,8`; Laden ohne Bewertung hat `note === null`, `platz === null` und steht hinten; Gleichstand nach Anzahl, dann Name; `memberId(' Öz ') === memberId('öz')`; `zahl(8.44) === '8,4'`; `esc('<b>') === '&lt;b&gt;'`
 - [ ] `node --test tests/logik.test.js` schlägt fehl; umsetzen; Test läuft durch; Commit
 
 ### Task 2: Speicher und Zugriffsregeln
@@ -49,7 +49,7 @@
 
 Sammlungen: `personen/{memberId}`, `laeden/{id}`, `bewertungen/{id}`. Firestore mit `persistentLocalCache`.
 
-- [ ] Regeltests gegen den Emulator: ohne Anmeldung und mit fremder Adresse abgelehnt; Gruppenkonto darf lesen und schreiben; Wert 11, Klecker 6, Ladenname über 60 oder Kommentar über 500 Zeichen abgelehnt
+- [ ] Regeltests gegen den Emulator: ohne Anmeldung und mit fremder Adresse abgelehnt; Gruppenkonto darf lesen und schreiben; Wert 11, Preis -1, Ladenname über 60 oder Kommentar über 500 Zeichen abgelehnt
 - [ ] Storetests: zwei gleichzeitige Bewertungen bleiben beide; Speichern ohne Netz kommt sofort über `abonnieren` an
 - [ ] Umsetzen, Tests laufen durch, Commit
 
@@ -66,9 +66,9 @@ Sammlungen: `personen/{memberId}`, `laeden/{id}`, `bewertungen/{id}`. Firestore 
 
 **Produces:** `doener(ziel) -> {setze(id, wert)}`; `konfetti(ziel)`
 
-Wirkung: Brot = Bräune und Röstspuren, Fleisch = Menge, Soße = Tropfen, Salat = Blätter, Preis = Münzen, Aura = Leuchten, Nachbeben = Wackeln, Wiederkommen = Herzen.
+Wirkung: Brot = Bräune und Röstspuren, Fleisch = Menge, Soße = Tropfen, Salat = Blätter, Preis = Münzen, Service = Serviette und Tablett, Aura = Leuchten, Nachbeben = Wackeln, Wiederkommen = Herzen.
 
-- [ ] E2E-Tests: Laden anlegen und bewerten; Stempel zeigt die berechnete Note; Konfetti bei 9,0, nicht bei 8,9; doppeltes Tippen speichert einmal; eigene Bewertung ändern und löschen; Regler per Tastatur bedienbar
+- [ ] E2E-Tests: Laden anlegen und bewerten; Preisfeld nimmt `7,50` an und meldet Unsinn; Stempel zeigt die berechnete Note; Konfetti bei 9,0, nicht bei 8,9; doppeltes Tippen speichert einmal; eigene Bewertung ändern und löschen; Regler per Tastatur bedienbar
 - [ ] Umsetzen, Tests laufen durch, Screenshots bei Wert 1, 5 und 10 prüfen, Commit
 
 ### Task 5: Ladenseite und Dönerrad

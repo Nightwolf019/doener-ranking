@@ -1,0 +1,45 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function gruppe() {
+      return request.auth != null && request.auth.token.email == 'gruppe@doener-ranking.example';
+    }
+    function text(t, von, bis) { return t is string && t.size() >= von && t.size() <= bis; }
+    function punkte(n) { return n is int && n >= 1 && n <= 10; }
+
+    match /personen/{id} {
+      allow read: if gruppe();
+      allow create, update: if gruppe()
+        && request.resource.data.keys().hasOnly(['name', 'avatar'])
+        && text(request.resource.data.name, 1, 30)
+        && text(request.resource.data.avatar, 1, 16);
+    }
+    match /laeden/{id} {
+      allow read, delete: if gruppe();
+      allow create, update: if gruppe()
+        && request.resource.data.keys().hasOnly(['name', 'ort', 'von', 'erstellt'])
+        && text(request.resource.data.name, 1, 60)
+        && text(request.resource.data.ort, 0, 60)
+        && request.resource.data.von is string
+        && request.resource.data.erstellt is number;
+    }
+    match /bewertungen/{id} {
+      function werteOk(w) {
+        return w.keys().hasOnly(['brot', 'fleisch', 'sosse', 'salat', 'preis', 'service', 'aura', 'nachbeben', 'wieder'])
+          && punkte(w.brot) && punkte(w.fleisch) && punkte(w.sosse) && punkte(w.salat) && punkte(w.preis)
+          && punkte(w.service) && punkte(w.aura) && punkte(w.nachbeben) && punkte(w.wieder);
+      }
+      allow read, delete: if gruppe();
+      allow create, update: if gruppe()
+        && request.resource.data.keys().hasOnly(['ladenId', 'personId', 'werte', 'preis', 'datum', 'kommentar', 'erstellt'])
+        && request.resource.data.ladenId is string
+        && request.resource.data.personId is string
+        && werteOk(request.resource.data.werte)
+        && (request.resource.data.preis == null
+            || (request.resource.data.preis is number && request.resource.data.preis > 0 && request.resource.data.preis <= 100))
+        && request.resource.data.datum.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && text(request.resource.data.kommentar, 0, 500)
+        && request.resource.data.erstellt is number;
+    }
+  }
+}
