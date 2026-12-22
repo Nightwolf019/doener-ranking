@@ -38,13 +38,13 @@ test('Rad: 0 Läden Hinweis, 1 Laden dieser, Zeiger zeigt auf Ergebnis', async (
     assert.equal(amZeiger, name, n + ' Läden');
   }
 });
-const extern = (s, code) => s.evaluate(async c => {
-  const { storeLokal } = await import('./js/store-lokal.js'); const st = storeLokal(localStorage);
-  new Function('st', c)(st); dispatchEvent(new StorageEvent('storage', { key: 'doener-vorschau-v1' }));
-}, code);
+const extern = (s, methode, objekt) => s.evaluate(async ([m, o]) => {
+  const { storeLokal } = await import('./js/store-lokal.js'); storeLokal(localStorage)[m](o);
+  dispatchEvent(new StorageEvent('storage', { key: 'doener-vorschau-v1' }));
+}, [methode, objekt]);
 test('Löschen wirkt sofort, auch wenn „Laden bearbeiten“ offen ist; offene Tabelle und Eingaben bleiben', async () => {
   const s = await t.seite(); await alsPerson(s, t.url);
-  await extern(s, "st.bewertungSpeichern({ id: 'meine', ladenId: 'demo-4', personId: 'p-testi', gericht: 'Döner', werte: { brot: 5, fleisch: 5, sosse: 5, salat: 5, preis: 5, service: 5, aura: 5, nachbeben: 5, wieder: 5 }, preis: 5, datum: '2026-12-01', kommentar: 'Wegdamit', erstellt: 1 })");
+  await extern(s, 'bewertungSpeichern', { id: 'meine', ladenId: 'demo-4', personId: 'p-testi', gericht: 'Döner', werte: { brot: 5, fleisch: 5, sosse: 5, salat: 5, preis: 5, service: 5, aura: 5, nachbeben: 5, wieder: 5 }, preis: 5, datum: '2026-12-01', kommentar: 'Wegdamit', erstellt: 1 });
   await s.goto(t.url + '#/laden/demo-4'); s.on('dialog', d => d.accept());
   await s.getByText('Alle Werte als Tabelle').click(); await s.getByText('Laden bearbeiten').click(); await s.getByLabel('Name des Ladens').fill('Halbfertig');
   await s.getByRole('button', { name: 'Löschen', exact: true }).click(); await s.getByText('Wegdamit').waitFor({ state: 'detached' });
@@ -55,7 +55,7 @@ test('Radergebnis übersteht neue Läden; Konfetti macht die Seite nicht breiter
   const s = await t.seite({ reducedMotion: 'no-preference', isMobile: true, hasTouch: true }); await alsPerson(s, t.url); await nur(s, 3); await s.goto(t.url + '#/rad'); await s.reload();
   await s.getByRole('button', { name: 'Drehen' }).click(); await s.locator('.konfetti').first().waitFor({ state: 'attached' }); await s.waitForTimeout(500);
   assert.equal(await s.evaluate(() => innerWidth), 390); assert.ok(await s.evaluate(() => document.documentElement.scrollWidth) <= 390);
-  await extern(s, "st.ladenSpeichern({ id: 'zz', name: 'Nachzügler', ort: '', von: 'x', erstellt: 1 })"); await s.waitForTimeout(100);
+  await extern(s, 'ladenSpeichern', { id: 'zz', name: 'Nachzügler', ort: '', von: 'x', erstellt: 1 }); await s.waitForTimeout(100);
   assert.ok(await s.locator('.rad-ergebnis strong').isVisible());
 });
 test('kaputte Adressen führen nicht zu leerer Seite', async () => {

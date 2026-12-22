@@ -29,7 +29,7 @@ export function zeigeLaden(ziel, k, roh = '') {
         <details><summary>Alle Werte als Tabelle</summary><div class="tabelle"><table><thead><tr><th scope="col">Kategorie</th><th scope="col">Schnitt</th>${profil.map(p => `<th scope="col">${esc(p.name)}</th>`).join('')}</tr></thead>
         <tbody>${KATEGORIEN.map(kat => `<tr><th scope="row">${kat.name}</th><td><b>${zahl(mittel(kat))}</b></td>${profil.map(p => `<td>${zahl(p.werte[kat.id])}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details></section>
       <h2>Besuche</h2><ul class="besuche">${eigene.map(b => { const p = person(b.personId), meins = b.personId === k.ich.id; return `<li class="karte besuch">
-        <span class="avatar">${esc(p.avatar)}</span><div><b>${esc(p.name)}</b><small>${b.gericht ? esc(b.gericht) + ' · ' : ''}${datumText(b.datum)}${b.preis !== null ? ' · ' + euro(b.preis) : ''}</small>
+        <span class="avatar">${esc(p.avatar)}</span><div><b>${esc(p.name)}</b><small>${b.gericht ? esc(b.gericht) + ' · ' : ''}${esc(datumText(b.datum))}${b.preis !== null ? ' · ' + euro(b.preis) : ''}</small>
         ${b.kommentar ? `<p>${esc(b.kommentar)}</p>` : ''}
         ${meins ? `<span class="aktionen"><a href="#/bewerten/${encodeURIComponent(id)}/${encodeURIComponent(b.id)}">Ändern</a><button type="button" data-weg="${esc(b.id)}">Löschen</button></span>` : ''}</div>
         <strong class="note">${zahl(note(b.werte))}</strong></li>`; }).join('')}</ul>` : '<section class="karte leer"><h2>Noch keine Note</h2><p>Hier hat noch niemand bewertet.</p></section>'}`;

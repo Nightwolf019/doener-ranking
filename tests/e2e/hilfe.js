@@ -28,6 +28,7 @@ export async function starten() {
       const seite = await kontext.newPage();
       seite.setDefaultTimeout(8000);
       seite.on('pageerror', e => fehler.push(String(e)));
+      seite.on('console', m => { if (/Content Security Policy/i.test(m.text())) fehler.push(m.text()); });
       return seite;
     },
     async ende() { await browser.close(); server.closeAllConnections(); server.close(); },

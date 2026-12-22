@@ -28,9 +28,18 @@ Im Repo **Settings → Pages**: Source „Deploy from a branch“, Branch `main`
      apiKey: "…", authDomain: "…", projectId: "…", storageBucket: "…", messagingSenderId: "…", appId: "…"
    };
    ```
-   Diese Angaben dürfen öffentlich sein. Den Schutz übernehmen Gruppenpasswort und Regeln. **Das Gruppenpasswort gehört nie ins Repo.**
+   Diese Angaben sind kein Geheimnis und müssen im Repo stehen, sonst findet die Seite eure Datenbank nicht (siehe „Sicherheit“).
+6. **Absichern** (zwei Einstellungen, bitte nicht auslassen):
+   - **Authentication → Settings → User actions:** „Create (sign-up)“ und „Delete“ ausschalten. Dann kann niemand Fremdes Konten anlegen und niemand das Gruppenkonto löschen.
+   - [Google Cloud Console → APIs & Dienste → Anmeldedaten](https://console.cloud.google.com/apis/credentials), „Browser key“ öffnen: bei Anwendungseinschränkungen **Websites** wählen und `https://DEIN-NAME.github.io/*` eintragen. Bei API-Einschränkungen nur **Identity Toolkit API**, **Token Service API** und **Cloud Firestore API** erlauben.
 
 Danach den Link und das Passwort an die Gruppe schicken. Jeder wählt einmal Namen und Avatar.
+
+## Sicherheit
+- **Der Firebase-`apiKey` ist kein Passwort.** Er sagt nur, welches Projekt gemeint ist, und jeder Browser lädt ihn mit. In `.gitignore` würde er die Seite lahmlegen, ohne etwas zu schützen. Meldet GitHub ihn als „Secret“, ist das bei diesem Schlüssel erwartbar.
+- **Geschützt sind die Daten durch** das Gruppenpasswort und die Regeln in `firestore.rules`. Ein Passwort aus mehreren zufälligen Wörtern ist hier der wichtigste Schutz, denn die Adresse des Gruppenkontos ist öffentlich.
+- **Nie ins Repo:** das Gruppenpasswort und Dienstkonto-Dateien (`…firebase-adminsdk….json`, enthält `private_key`). Letztere braucht die App nicht. `.gitignore` fängt die üblichen Dateinamen ab.
+- **Passwort weitergegeben oder jemand steigt aus?** In Firebase unter Authentication → Users das Passwort ändern. Alle anderen melden sich einmal neu an.
 
 **Gut zu wissen:** Innerhalb der Gruppe gilt Vertrauen. Wer das Passwort hat, kann technisch auch fremde Einträge ändern.
 

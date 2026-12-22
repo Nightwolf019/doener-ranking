@@ -16,6 +16,8 @@ before(async () => {
   const r = await fetch('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'gruppe@doener-ranking.example', password: PW }) });
   assert.ok(r.ok);
   t = await starten();
+  // Gleiche Richtlinie wie echt, nur zusätzlich mit den Adressen der Emulatoren
+  t.ersatz.set('/index.html', readFileSync('index.html', 'utf8').replace("connect-src 'self'", "connect-src 'self' http://127.0.0.1:9099 http://127.0.0.1:8080"));
 });
 after(() => t.ende());
 
