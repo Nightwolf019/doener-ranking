@@ -28,9 +28,9 @@ service cloud.firestore {
     }
     match /bewertungen/{id} {
       function werteOk(w) {
-        return w.keys().hasOnly(['brot', 'fleisch', 'sosse', 'salat', 'preis', 'service', 'aura', 'nachbeben', 'wieder'])
+        return w.keys().hasOnly(['brot', 'fleisch', 'sosse', 'salat', 'preis', 'service', 'wieder'])
           && punkte(w.brot) && punkte(w.fleisch) && punkteOderWeg(w.sosse) && punkteOderWeg(w.salat) && punkte(w.preis)
-          && punkte(w['service']) && punkte(w.aura) && punkte(w.nachbeben) && punkte(w.wieder);
+          && punkte(w['service']) && punkte(w.wieder);
       }
       allow read, delete: if gruppe();
       allow create, update: if gruppe()

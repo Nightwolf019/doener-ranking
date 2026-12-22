@@ -57,7 +57,7 @@ const extern = (s, methode, objekt) => s.evaluate(async ([m, o]) => {
 }, [methode, objekt]);
 test('Löschen wirkt sofort, auch wenn „Laden bearbeiten“ offen ist; offene Tabelle und Eingaben bleiben', async () => {
   const s = await t.seite(); await alsPerson(s, t.url);
-  await extern(s, 'bewertungSpeichern', { id: 'meine', ladenId: 'demo-4', personId: 'p-testi', gericht: 'Döner', werte: { brot: 5, fleisch: 5, sosse: 5, salat: 5, preis: 5, service: 5, aura: 5, nachbeben: 5, wieder: 5 }, preis: 5, datum: '2026-12-01', kommentar: 'Wegdamit', erstellt: 1 });
+  await extern(s, 'bewertungSpeichern', { id: 'meine', ladenId: 'demo-4', personId: 'p-testi', gericht: 'Döner', werte: { brot: 5, fleisch: 5, sosse: 5, salat: 5, preis: 5, service: 5, wieder: 5 }, preis: 5, datum: '2026-12-01', kommentar: 'Wegdamit', erstellt: 1 });
   await s.goto(t.url + '#/laden/demo-4');
   await s.getByText('Alle Werte als Tabelle').click(); await s.getByText('Laden bearbeiten').click(); await s.getByLabel('Name des Ladens').fill('Halbfertig');
   await fremde(s, [{ ladenId: 'demo-4', personId: 'p-demo-mia' }]); assert.ok(await s.locator('table').isVisible());

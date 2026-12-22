@@ -2,7 +2,7 @@
 
 Wir bewerten jeden Dönerladen, den wir besuchen, und die Rangliste entscheidet. Läuft als Webseite auf dem Handy, auch ohne Netz.
 
-- **Kategorien (1–10):** Brot, Fleisch (zählt doppelt), Soße, Salat, Preis-Leistung, Service, Dönermann-Aura, Nachbeben, Wiederkommen-Drang
+- **Kategorien (1–10):** Brot, Fleisch (zählt doppelt), Soße, Salat, Preis-Leistung, Service, Wiederkommen-Drang
 - **Note:** Schnitt aller Kategorien, Fleisch zählt doppelt. Soße und Salat kann man weglassen, dann zählen sie nicht mit.
 - **Rangliste:** Der Dönerspieß zeigt die besten 8 Läden, oben hängt Platz 1. Je Person zählt der letzte Besuch. Eine Note gibt es ab zwei Bewertern, vorher steht der Laden unter „Noch dünn belegt“.
 - **Was gab’s:** Döner, Yufka, Lahmacun … oder ein eigener Eintrag, mit Fleisch oder vegetarisch. Danach lässt sich die Rangliste filtern.

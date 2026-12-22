@@ -5,16 +5,16 @@ import { KATEGORIEN, note, rangliste, profile, memberId, esc, zahl, euro, datumT
 const alle = (n, extra = {}) => ({ ...Object.fromEntries(KATEGORIEN.map(k => [k.id, n])), ...extra });
 const b = (ladenId, n, personId = 'a', preis = null, extra = {}) => ({ id: ladenId + personId + n, ladenId, personId, werte: alle(n), preis, gericht: 'Döner', datum: '2026-12-01', erstellt: 1, ...extra });
 
-test('neun Kategorien mit Service, ohne Klecker', () => {
-  assert.deepEqual(KATEGORIEN.map(k => k.id), ['brot', 'fleisch', 'sosse', 'salat', 'preis', 'service', 'aura', 'nachbeben', 'wieder']);
+test('sieben Kategorien mit Service, ohne Klecker', () => {
+  assert.deepEqual(KATEGORIEN.map(k => k.id), ['brot', 'fleisch', 'sosse', 'salat', 'preis', 'service', 'wieder']);
 });
 test('Fleisch zählt doppelt', () => {
   assert.equal(note(alle(5)), 5);
-  assert.equal(note(alle(1, { fleisch: 10 })), 2.8);
+  assert.equal(note(alle(1, { fleisch: 10 })), 3.25);
 });
 test('Weggelassenes zählt nicht mit', () => {
   assert.equal(note(alle(8, { sosse: null, salat: null })), 8);
-  assert.equal(note(alle(1, { fleisch: 10, sosse: null })), (20 + 7) / 9);
+  assert.equal(note(alle(1, { fleisch: 10, sosse: null })), (20 + 5) / 7);
 });
 test('Rangliste: Schnitt über Personen, Durchschnittspreis, dünn Belegtes hinten ohne Note', () => {
   const r = rangliste([{ id: 'x', name: 'X' }, { id: 'l', name: 'Leer' }, { id: 'd', name: 'Dünn' }, { id: 'y', name: 'Y' }],

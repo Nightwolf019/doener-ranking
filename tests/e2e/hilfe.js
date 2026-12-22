@@ -7,7 +7,8 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const TYP = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 
 export async function starten() {
-  const ersatz = new Map(); // Pfad -> Text, um im Test eine neue Version auszuliefern
+  // Pfad -> Text, um im Test eine neue Version auszuliefern. Ohne eigene Angabe laufen Tests als Vorschau, nie gegen das echte Firebase.
+  const ersatz = new Map([['/js/config.js', 'export const firebaseConfig = null;']]);
   const server = http.createServer(async (anfrage, antwort) => {
     let pfad = posix.normalize(decodeURIComponent(new URL(anfrage.url, 'http://x').pathname));
     if (pfad.endsWith('/')) pfad += 'index.html';
@@ -44,7 +45,7 @@ export async function alsPerson(seite, url, name = 'Testi') {
 export async function setze(seite, werte) {
   for (const [name, wert] of Object.entries(werte)) await seite.getByLabel(name, { exact: true }).fill(String(wert));
 }
-export const ALLE = ['Brot', 'Fleisch', 'Soße', 'Salat', 'Preis-Leistung', 'Service', 'Dönermann-Aura', 'Nachbeben', 'Wiederkommen-Drang'];
+export const ALLE = ['Brot', 'Fleisch', 'Soße', 'Salat', 'Preis-Leistung', 'Service', 'Wiederkommen-Drang'];
 export const alle = n => Object.fromEntries(ALLE.map(k => [k, n]));
 /** Legt Bewertungen an der Oberfläche vorbei an, wie von einem anderen Gerät. */
 export const fremde = (seite, liste) => seite.evaluate(async liste => {

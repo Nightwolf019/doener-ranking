@@ -48,7 +48,7 @@ test('Regler per Tastatur; eigene Bewertung ändern und löschen, fremde nicht',
   const s = await t.seite(); await alsPerson(s, t.url); await s.goto(t.url + '#/bewerten/demo-4'); await setze(s, alle(5));
   await s.getByLabel('Fleisch', { exact: true }).focus(); await s.keyboard.press('End');
   assert.equal(await s.getByLabel('Fleisch', { exact: true }).inputValue(), '10');
-  await speichern(s).click(); await s.locator('.stempel', { hasText: '6,0' }).waitFor();
+  await speichern(s).click(); await s.locator('.stempel', { hasText: '6,3' }).waitFor();
   await s.getByRole('button', { name: 'Zum Laden' }).click();
   await s.getByRole('heading', { name: 'Drehmoment' }).waitFor();
   assert.equal(await s.getByRole('link', { name: 'Ändern' }).count(), 1);
@@ -62,7 +62,7 @@ test('Regler per Tastatur; eigene Bewertung ändern und löschen, fremde nicht',
 });
 test('Regler starten leer: offene werden genannt, ein Tipp auf den Startpunkt zählt', async () => {
   const s = await t.seite(); await alsPerson(s, t.url); await s.goto(t.url + '#/bewerten/demo-5');
-  assert.equal(await s.locator('.live-note').textContent(), '0 von 9');
+  assert.equal(await s.locator('.live-note').textContent(), '0 von 7');
   await setze(s, Object.fromEntries(Object.entries(alle(8)).filter(([n]) => !['Brot', 'Salat'].includes(n))));
   await speichern(s).click(); await s.getByText('Noch offen: Brot, Salat.').waitFor();
   assert.equal(await s.evaluate(() => document.activeElement.id), 'r-brot'); assert.equal(await s.locator('.stempel').count(), 0);

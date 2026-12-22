@@ -109,7 +109,7 @@ input:not([type=range], [type=radio]), select, textarea { width: 100%; min-width
 .buehne-doener { position: sticky; top: 8px; z-index: 5; }
 /* Beim Tippen braucht die Bildschirmtastatur den Platz */
 main:has(input:not([type=range], [type=radio]):focus, textarea:focus) .buehne-doener { position: relative; top: 0; }
-.doener { display: block; width: 100%; height: clamp(170px, 32vh, 290px); padding: 6px 0; --aura: 0; --klecks: 0; --roest: 0; }
+.doener { display: block; width: 100%; height: clamp(170px, 32vh, 290px); padding: 6px 0; --klecks: 0; --roest: 0; }
 .live-note { position: absolute; top: 12px; left: 12px; padding: 9px 11px; border-radius: 10px; background: #ffc83d; color: #2b1030; font: 400 1.45rem/1 var(--schild); transform: rotate(-6deg); }
 .teil { transform-box: fill-box; transform-origin: center; transition: transform .38s cubic-bezier(.3, 1.8, .5, 1), opacity .2s; } .teil.weg { transform: scale(0); opacity: 0; }
 .fleisch.weg, .salat.weg, .beilage.weg { transform: translateY(-60px) scale(.4); }
@@ -117,9 +117,8 @@ main:has(input:not([type=range], [type=radio]):focus, textarea:focus) .buehne-do
 .roest path { stroke: #6b3410; stroke-width: 6; stroke-linecap: round; opacity: var(--roest); transition: opacity .3s; } .sesam ellipse { fill: #fff3cf; transition: opacity .3s; }
 .sosse-klecks { fill: #fffdf4; transform-box: fill-box; transform-origin: center bottom; transform: scale(calc(.2 + .8 * var(--klecks))); opacity: calc(var(--klecks) * 3); transition: transform .35s cubic-bezier(.3, 1.6, .5, 1), opacity .3s; }
 .tropfen { fill: #fffdf4; transform-box: fill-box; transform-origin: top; transition: transform .6s cubic-bezier(.4, 1.5, .5, 1); } .tropfen.weg { transform: scaleY(0); }
-.aura { fill: #ffc83d; opacity: calc(var(--aura) * .5); transform-origin: 170px 140px; animation: strahlen 24s linear infinite; transition: opacity .4s; }
 .herz:not(.weg) { animation: schweben 1.8s ease-in-out calc(var(--i) * -.4s) infinite alternate; } .ayran { font: 700 11px Rubik, sans-serif; fill: #fff; }
-.koerper { transform-origin: 170px 270px; } .bebt .koerper { animation: beben .3s linear infinite; }
+.koerper { transform-origin: 170px 270px; }
 .preisschild { background: #ffc83d; color: #2b1030; display: grid; gap: 10px; } .preisschild label { font: 400 1.15rem/1.1 var(--schild); }
 .preis-eingabe { display: flex; align-items: center; gap: 10px; font: 400 2rem/1 var(--schild); } .preis-eingabe input { font: inherit; width: 5.2em; background: #fff; color: #2b1030; border-color: #2b1030; min-height: 64px; } .preis-eingabe input::placeholder { color: #a795ab; } .preisschild .fehler { color: #8f1705; }
 .regler-liste { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); } .regler { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: baseline; column-gap: 8px; }
@@ -181,9 +180,7 @@ summary { min-height: 44px; display: flex; align-items: center; font-weight: 600
 @keyframes glimmen { to { opacity: 1; transform: scale(1.06); } }
 @keyframes drehen { to { transform: translateX(-50px); } }
 @keyframes tropfen { 0%, 40% { transform: none; opacity: 1; } 90%, 100% { transform: translateY(10px); opacity: 0; } }
-@keyframes strahlen { to { transform: rotate(360deg); } }
 @keyframes schweben { from { transform: translateY(3px); } to { transform: translateY(-5px) scale(1.12); } }
-@keyframes beben { 25% { transform: rotate(var(--beben)); } 75% { transform: rotate(calc(-1 * var(--beben))); } }
 @keyframes stempeln { from { transform: rotate(-30deg) scale(3.4); opacity: 0; } }
 @keyframes wackler { 25% { transform: translate(5px, 6px); } 60% { transform: translate(-4px, -2px); } }
 @keyframes aufgehen { from { transform: scale(0); } }

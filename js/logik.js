@@ -7,8 +7,6 @@ export const KATEGORIEN = [
   { id: 'salat', name: 'Salat', gewicht: 1, stufen: ['Welk', 'Müde', 'Frisch', 'Knackig', 'Direkt vom Feld'] },
   { id: 'preis', name: 'Preis-Leistung', gewicht: 1, stufen: ['Raubüberfall', 'Happig', 'Fair', 'Günstig', 'Geschenkt'] },
   { id: 'service', name: 'Service', gewicht: 1, stufen: ['Ignoriert', 'Zäh', 'Freundlich', 'Flott', 'Wie bei Oma'] },
-  { id: 'aura', name: 'Dönermann-Aura', gewicht: 1, stufen: ['NPC', 'Schüchtern', 'Sympathisch', 'Legende', '„Chef, mit alles?“'] },
-  { id: 'nachbeben', name: 'Nachbeben', gewicht: 1, stufen: ['Notfall', 'Rumort', 'Ruhig', 'Zufrieden', 'Pures Glück'] },
   { id: 'wieder', name: 'Wiederkommen-Drang', gewicht: 1, stufen: ['Nie wieder', 'Nur im Notfall', 'Gern mal', 'Bald', 'Schon in der Schlange'] },
 ];
 export const GERICHTE = ['Döner', 'Yufka', 'Dönerbox', 'Dönerteller', 'Lahmacun', 'Falafel', 'Pide'];

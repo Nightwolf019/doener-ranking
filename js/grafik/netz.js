@@ -1,5 +1,5 @@
 import { KATEGORIEN, esc } from '../logik.js';
-const KURZ = { preis: 'Preis', aura: 'Aura', wieder: 'Drang' };
+const KURZ = { preis: 'Preis', wieder: 'Drang' };
 const M = 170, R = 112;
 const punkt = (i, wert, r = R) => { const w = (i / KATEGORIEN.length) * 2 * Math.PI - Math.PI / 2; return [M + Math.cos(w) * r * wert / 10, M + Math.sin(w) * r * wert / 10].map(n => n.toFixed(1)); };
 const vieleck = wert => KATEGORIEN.map((k, i) => [i, typeof wert === 'number' ? wert : wert[k.id]]).filter(([, w]) => w != null).map(([i, w]) => punkt(i, w).join(',')).join(' ');
