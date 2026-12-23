@@ -77,4 +77,66 @@ test('kaputte Adressen führen nicht zu leerer Seite', async () => {
   await s.goto(t.url + '#/laden/%'); await s.getByText('Diesen Laden gibt es nicht').waitFor();
   await s.goto(t.url + '#/toString'); await s.getByRole('heading', { name: 'Rangliste' }).waitFor();
 });
+const radLaeden = (s, namen) => s.evaluate(namen => {
+  const d = { personen: [{ id: 'p-testi', name: 'Testi', avatar: '🥙' }], laeden: namen.map((name, i) => ({ id: 'l' + i, name, ort: '', von: 'x', erstellt: i })), bewertungen: [] };
+  localStorage.setItem('doener-vorschau-v1', JSON.stringify(d));
+}, namen);
+/** Zeilen und Lage jedes Radtextes vor der Drehung: innerster und äußerster Radius. */
+const radTexte = s => s.evaluate(async () => {
+  await document.fonts.load('700 14.5px Rubik'); await document.fonts.ready;
+  return [...document.querySelectorAll('.rad text')].map(t => {
+    const b = t.getBBox(), ecken = [b.x, b.x + b.width].flatMap(x => [b.y, b.y + b.height].map(y => Math.hypot(x - 200, y - 200)));
+    return { zeilen: t.children.length ? [...t.children].map(z => z.textContent) : [t.textContent], innen: b.x - 200, aussen: Math.max(...ecken), hoehe: b.height, schrift: +t.getAttribute('font-size') };
+  });
+});
+test('Rad: lange Namen der Beispielläden stehen vollständig da', async () => {
+  const s = await t.seite(); await alsPerson(s, t.url); await s.goto(t.url + '#/rad'); await s.locator('.rad').waitFor();
+  const zeilen = (await radTexte(s)).map(x => x.zeilen);
+  for (const soll of [['Zum', 'scharfen Eck'], ['Mitternachts-', 'Grill'], ['Goldener', 'Spieß'], ['Drehmoment']]) assert.ok(zeilen.some(z => z.join('|') === soll.join('|')), soll.join(' ') + ' in ' + JSON.stringify(zeilen));
+  assert.ok(!JSON.stringify(zeilen).includes('…'));
+});
+test('Rad: Text bleibt zwischen Radius 44 und 188', async () => {
+  const s = await t.seite(); await alsPerson(s, t.url); await s.goto(t.url + '#/rad');
+  const vierzig = ['Der allerbeste Döner-Imbiss am Bahnhof 1', 'Donaudampfschifffahrtsdönergesellschaft1', 'WWWWWWWWWWWWWWW MMMMMMMMMMMMMMM WWWWWWWW'];
+  assert.ok(vierzig.every(n => n.length === 40));
+  for (const n of [1, 2, 5, 9, 14]) for (const name of [...vierzig, 'Zum scharfen Eck']) {
+    await radLaeden(s, Array.from({ length: n }, (_, i) => i ? name + ' ' : name)); await s.reload(); await s.locator('.rad').waitFor();
+    const texte = await radTexte(s); assert.equal(texte.length, n);
+    for (const x of texte) {
+      const wo = `${n} Läden, ${JSON.stringify(x)}`;
+      assert.ok(x.innen >= 44 && x.aussen <= 188, wo);
+      assert.ok(n < 10 || x.zeilen.length === 1, wo);
+      assert.ok(x.zeilen.every(z => [...z].length <= 15), wo);
+    }
+  }
+});
+test('Rad: Teilung ab 13 Zeichen, Kürzen erst über 15, Sonderzeichen bleiben Text', async () => {
+  const s = await t.seite(); await alsPerson(s, t.url); await s.goto(t.url + '#/rad');
+  const namen = ['A Zwölf Zeic', 'B Dreizehn ab', 'C<b>&"Döner" Haus', 'D Kebap und noch viel mehr davon', 'EinsOhneTrennerGanzLang'];
+  await radLaeden(s, namen); await s.reload(); await s.locator('.rad').waitFor();
+  assert.deepEqual((await radTexte(s)).map(x => x.zeilen), [['A Zwölf Zeic'], ['B Dreizehn', 'ab'], ['C<b>&"Döner"', 'Haus'], ['D Kebap und no…', 'viel mehr davon'], ['EinsOhneTrenne…']]);
+  assert.equal(await s.locator('.rad b').count(), 0);
+});
+const netzStand = s => s.evaluate(() => ({
+  netz: [...document.querySelectorAll('.netz-person')].map(g => { const c = getComputedStyle(g.querySelector('.netz-flaeche')); return { fuellung: c.fill === 'none' ? 0 : +c.fillOpacity, strich: c.strokeDasharray }; }),
+  legende: [...document.querySelectorAll('.legende button')].map(b => { const l = b.querySelector('line'); return l ? getComputedStyle(l).strokeDasharray : null; }),
+}));
+test('Netz: ab zwei Personen nur Linien, gewählte Person gefüllt', async () => {
+  const s = await t.seite(); await alsPerson(s, t.url); await fremde(s, [{ ladenId: 'demo-1', personId: 'p-testi' }]); await s.goto(t.url + '#/laden/demo-1'); await s.locator('.netz').waitFor();
+  let { netz, legende } = await netzStand(s);
+  assert.deepEqual(netz.map(p => p.fuellung), [0, 0, 0, 0]);
+  const [voll, strich, punkt, vierte] = netz.map(p => p.strich);
+  assert.equal(voll, 'none'); assert.equal(new Set([voll, strich, punkt]).size, 3); assert.equal(vierte, voll);
+  assert.deepEqual(legende, netz.map(p => p.strich));
+  const knopf = s.locator('.legende button').nth(1);
+  await knopf.click(); assert.deepEqual((await netzStand(s)).netz.map(p => p.fuellung), [0, 0.16, 0, 0]);
+  await knopf.click(); assert.deepEqual((await netzStand(s)).netz.map(p => p.fuellung), [0, 0, 0, 0]);
+});
+test('Netz: eine Person bleibt gefüllt', async () => {
+  const s = await t.seite(); await alsPerson(s, t.url); await fremde(s, [{ ladenId: 'demo-5', personId: 'p-testi' }]);
+  // demo-5 hat schon Mia; nur die eigene Bewertung bleibt übrig
+  await s.evaluate(() => { const k = 'doener-vorschau-v1', d = JSON.parse(localStorage.getItem(k)); d.bewertungen = d.bewertungen.filter(b => b.ladenId !== 'demo-5' || b.personId === 'p-testi'); localStorage.setItem(k, JSON.stringify(d)); });
+  await s.goto(t.url + '#/laden/demo-5'); await s.reload(); await s.locator('.netz').waitFor();
+  assert.deepEqual((await netzStand(s)).netz, [{ fuellung: 0.16, strich: 'none' }]);
+});
 test('keine Skriptfehler', () => assert.deepEqual(t.fehler, []));
